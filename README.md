@@ -1,0 +1,2 @@
+# GitHub.py-MIT
+This is a custom implementation of a GitHub library written with an MIT License in mind. I didn't want to do this, but I also didn't want to use the GPL or LGPL licenses the PyGitHub pushes.
