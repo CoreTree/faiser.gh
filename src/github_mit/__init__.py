@@ -1,5 +1,6 @@
 """github_mit: an MIT-licensed client for the GitHub REST API."""
 
+from .actions import Actions, Artifact, Workflow, WorkflowJob, WorkflowRun
 from .auth import AppInstallation, NoAuth, Token
 from .client import GitHub
 from .errors import (
@@ -24,6 +25,11 @@ __all__ = [
     "User",
     "Repository",
     "Issue",
+    "Actions",
+    "Workflow",
+    "WorkflowRun",
+    "WorkflowJob",
+    "Artifact",
     "GitHubError",
     "AuthError",
     "APIError",
