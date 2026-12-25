@@ -1,6 +1,7 @@
 """github_mit: an MIT-licensed client for the GitHub REST API."""
 
 from .auth import AppInstallation, NoAuth, Token
+from .checks import CheckRun, CheckSuite, CombinedStatus
 from .client import GitHub
 from .errors import (
     APIError,
@@ -24,6 +25,9 @@ __all__ = [
     "User",
     "Repository",
     "Issue",
+    "CheckRun",
+    "CheckSuite",
+    "CombinedStatus",
     "GitHubError",
     "AuthError",
     "APIError",
