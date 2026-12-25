@@ -1,0 +1,30 @@
+[build-system]
+requires = ["hatchling>=1.24"]
+build-backend = "hatchling.build"
+
+[project]
+name = "github-py-mit"
+version = "0.1.0"
+description = "An MIT-licensed Python client for the GitHub REST API."
+readme = "README.md"
+license = "MIT"
+license-files = ["LICENSE"]
+authors = [{ name = "CoreTree" }]
+requires-python = ">=3.10"
+dependencies = ["requests>=2.31"]
+classifiers = [
+    "License :: OSI Approved :: MIT License",
+    "Programming Language :: Python :: 3",
+    "Typing :: Typed",
+]
+
+[project.optional-dependencies]
+# Needed only for GitHub App authentication (signing the app JWT).
+app = ["pyjwt[crypto]>=2.8"]
+dev = ["pytest>=8"]
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/github_mit"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
