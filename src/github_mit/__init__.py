@@ -12,7 +12,10 @@ from .errors import (
     RateLimited,
     ValidationFailed,
 )
+from .gists import Gist
+from .git import Git
 from .models import Issue, Repository, User
+from .reactions import Reactions
 
 __version__ = "0.1.0"
 
@@ -24,6 +27,9 @@ __all__ = [
     "User",
     "Repository",
     "Issue",
+    "Gist",
+    "Git",
+    "Reactions",
     "GitHubError",
     "AuthError",
     "APIError",
