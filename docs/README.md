@@ -5,7 +5,7 @@
 | Guide | What it covers |
 | --- | --- |
 | [Getting started](getting-started.md) | Install, first request, the shape of the library |
-| [Authentication](authentication.md) | Tokens, the `gh` CLI, GitHub Apps, anonymous access, Enterprise Server |
+| [Authentication](authentication.md) | Tokens, the `gh` CLI, GitHub Apps (as app and installation), OAuth device flow, anonymous access, Enterprise Server |
 | [Working with resources](resources.md) | Users, repositories, issues, search, and how model objects behave |
 | [Any endpoint: `request` and `paginate`](raw-requests.md) | Calling endpoints the library doesn't wrap yet |
 | [Errors and rate limits](errors-and-rate-limits.md) | The exception hierarchy, retrying, reading rate-limit state |

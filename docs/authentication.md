@@ -9,7 +9,9 @@ refresh themselves.
 | A personal access token (classic or fine-grained) | `Token("ghp_...")` |
 | A token in an environment variable (CI, GitHub Actions) | `Token.from_env()` |
 | The GitHub CLI already logged in | `Token.from_gh_cli()` |
-| A GitHub App | `AppInstallation(app_id, private_key, installation_id)` |
+| A GitHub App, acting in an installation | `AppInstallation(app_id, private_key, installation_id)` |
+| A GitHub App, acting as the app (`/app/...`) | `App(app_id, private_key)` |
+| A user who should log in interactively | `Token.from_device_flow(client_id, scopes)` |
 | Nothing (public data only) | `GitHub()` or `NoAuth()` |
 
 ## Personal access token
@@ -80,16 +82,47 @@ How it works:
 
 Token exchange failures raise `AuthError`.
 
-If you need the app JWT itself, for example to call `/app/installations` and find an
-installation id:
+### Acting as the app
+
+Some endpoints (listing installations, minting tokens) need the app's own JWT. Use `App`:
 
 ```python
-import requests
-jwt = auth.app_jwt()
-resp = requests.get("https://api.github.com/app/installations",
-                    headers={"Authorization": f"Bearer {jwt}",
-                             "Accept": "application/vnd.github+json"})
+from github_mit import App, GitHub
+
+app = App(123456, Path("my-app.private-key.pem").read_text())
+gh_app = GitHub(app)
+
+gh_app.app()["slug"]
+for inst in gh_app.app_installations():
+    print(inst.id, inst.account_login)
+
+inst = gh_app.repo_installation("my-org/my-repo")      # or org_installation / user_installation
+token = inst.create_token(repositories=["my-repo"], permissions={"contents": "read"})
+inst.suspend(); inst.unsuspend()
+
+gh = GitHub(app.installation(inst.id))                 # an AppInstallation sharing the JWT
+list(gh.installation_repos())
 ```
+
+`AppInstallation(...).app_jwt()` still returns a raw JWT if you need one.
+
+## OAuth device flow
+
+For CLIs and scripts where a user logs in with their browser. Turn on **device flow** in
+your OAuth App (or GitHub App) settings, then:
+
+```python
+from github_mit import GitHub, Token
+
+token = Token.from_device_flow("Iv1.0123456789abcdef", scopes=["repo", "read:org"])
+# prints: Open https://github.com/login/device and enter the code ABCD-1234
+gh = GitHub(token)
+```
+
+Pass `prompt=` to show the code your own way (it receives a `DeviceCode` with `user_code`
+and `verification_uri`). For Enterprise Server pass `host="https://ghe.example.com"`. Polling
+follows GitHub's `interval` and `slow_down` instructions. A denied or expired code
+raises `AuthError`. GitHub Apps ignore `scopes` because their permissions are set on the app.
 
 ## Anonymous
 
