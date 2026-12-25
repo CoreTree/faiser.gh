@@ -13,6 +13,7 @@ from .errors import (
     ValidationFailed,
 )
 from .models import Issue, Repository, User
+from .releases import Release, ReleaseAsset
 
 __version__ = "0.1.0"
 
@@ -24,6 +25,8 @@ __all__ = [
     "User",
     "Repository",
     "Issue",
+    "Release",
+    "ReleaseAsset",
     "GitHubError",
     "AuthError",
     "APIError",

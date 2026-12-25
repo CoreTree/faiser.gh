@@ -11,6 +11,7 @@ from typing import TYPE_CHECKING, Any, Iterator
 
 if TYPE_CHECKING:
     from ._http import Requester
+    from .releases import Release
 
 
 class Resource:
@@ -70,6 +71,56 @@ class Repository(Resource):
         if body is not None:
             payload["body"] = body
         return Issue(self._r, self._r.json("POST", f"/repos/{self.full_name}/issues", json=payload))
+
+    # --- releases -------------------------------------------------------------
+    def releases(self) -> Iterator[Release]:
+        """Newest first. Drafts are included only for users with push access."""
+        from .releases import Release
+
+        for item in self._r.paginate(f"/repos/{self.full_name}/releases"):
+            yield Release(self._r, item)
+
+    def release(self, release_id: int) -> Release:
+        from .releases import Release
+
+        return Release(self._r, self._r.json("GET", f"/repos/{self.full_name}/releases/{release_id}"))
+
+    def latest_release(self) -> Release:
+        """The latest published, non-prerelease, non-draft release (raises NotFound if none)."""
+        from .releases import Release
+
+        return Release(self._r, self._r.json("GET", f"/repos/{self.full_name}/releases/latest"))
+
+    def release_by_tag(self, tag: str) -> Release:
+        from .releases import Release
+
+        return Release(self._r, self._r.json("GET", f"/repos/{self.full_name}/releases/tags/{tag}"))
+
+    def create_release(
+        self,
+        tag_name: str,
+        name: str | None = None,
+        body: str | None = None,
+        *,
+        draft: bool = False,
+        prerelease: bool = False,
+        **fields: Any,
+    ) -> Release:
+        """``fields``: ``target_commitish``, ``generate_release_notes``, ``make_latest``, ``discussion_category_name``."""
+        from .releases import Release
+
+        payload: dict[str, Any] = {"tag_name": tag_name, "draft": draft, "prerelease": prerelease, **fields}
+        if name is not None:
+            payload["name"] = name
+        if body is not None:
+            payload["body"] = body
+        return Release(self._r, self._r.json("POST", f"/repos/{self.full_name}/releases", json=payload))
+
+    def generate_release_notes(self, tag_name: str, **fields: Any) -> dict[str, Any]:
+        """``{"name", "body"}`` as GitHub would write them; ``fields``: ``previous_tag_name``, ``target_commitish``."""
+        return self._r.json(
+            "POST", f"/repos/{self.full_name}/releases/generate-notes", json={"tag_name": tag_name, **fields}
+        )
 
 
 class Issue(Resource):
