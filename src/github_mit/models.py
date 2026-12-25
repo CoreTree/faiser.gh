@@ -11,6 +11,7 @@ from typing import TYPE_CHECKING, Any, Iterator
 
 if TYPE_CHECKING:
     from ._http import Requester
+    from .contents import Content
 
 
 class Resource:
@@ -70,6 +71,71 @@ class Repository(Resource):
         if body is not None:
             payload["body"] = body
         return Issue(self._r, self._r.json("POST", f"/repos/{self.full_name}/issues", json=payload))
+
+    # --- contents -------------------------------------------------------------
+    def contents(self, path: str = "", ref: str | None = None) -> Content | list[Content]:
+        """A file (a :class:`Content`) or a directory (a list of them). ``ref``: branch, tag or SHA."""
+        from .contents import Content
+
+        params = {"ref": ref} if ref else None
+        data = self._r.json("GET", f"/repos/{self.full_name}/contents/{path.strip('/')}", params=params)
+        if isinstance(data, list):
+            return [Content(self._r, item) for item in data]
+        return Content(self._r, data)
+
+    def file(self, path: str, ref: str | None = None) -> Content:
+        """Like :meth:`contents` but insists on a file."""
+        item = self.contents(path, ref)
+        if isinstance(item, list) or not item.is_file:
+            raise ValueError(f"{path!r} is not a file")
+        return item
+
+    def readme(self, ref: str | None = None, dir: str = "") -> Content:
+        from .contents import Content
+
+        path = f"/repos/{self.full_name}/readme" + (f"/{dir.strip('/')}" if dir else "")
+        return Content(self._r, self._r.json("GET", path, params={"ref": ref} if ref else None))
+
+    def put_file(
+        self,
+        path: str,
+        message: str,
+        content: bytes | str,
+        *,
+        sha: str | None = None,
+        branch: str | None = None,
+        committer: dict[str, str] | None = None,
+    ) -> dict[str, Any]:
+        """Create a file, or update one (pass its current blob ``sha``). Returns ``{"content", "commit"}``."""
+        from .contents import commit_payload, encode
+
+        payload = commit_payload(message, branch, committer, content=encode(content), sha=sha)
+        return self._r.json("PUT", f"/repos/{self.full_name}/contents/{path.strip('/')}", json=payload)
+
+    def delete_file(
+        self, path: str, message: str, sha: str, *, branch: str | None = None, committer: dict[str, str] | None = None
+    ) -> dict[str, Any]:
+        from .contents import commit_payload
+
+        payload = commit_payload(message, branch, committer, sha=sha)
+        return self._r.json("DELETE", f"/repos/{self.full_name}/contents/{path.strip('/')}", json=payload)
+
+    def raw_file(self, path: str, ref: str | None = None) -> bytes:
+        """File bytes via the raw media type; works for files up to 100 MB."""
+        resp = self._r.request(
+            "GET",
+            f"/repos/{self.full_name}/contents/{path.strip('/')}",
+            params={"ref": ref} if ref else None,
+            headers={"Accept": "application/vnd.github.raw+json"},
+        )
+        return resp.content
+
+    def archive(self, format: str = "tarball", ref: str = "") -> bytes:
+        """The repository as a ``tarball`` or ``zipball`` (follows the redirect to codeload)."""
+        if format not in ("tarball", "zipball"):
+            raise ValueError("format must be 'tarball' or 'zipball'")
+        path = f"/repos/{self.full_name}/{format}" + (f"/{ref}" if ref else "")
+        return self._r.request("GET", path).content
 
 
 class Issue(Resource):
