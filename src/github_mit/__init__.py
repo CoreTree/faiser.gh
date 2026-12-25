@@ -13,6 +13,7 @@ from .errors import (
     ValidationFailed,
 )
 from .models import Issue, Repository, User
+from .refs import Branch, Commit, Comparison, Tag
 
 __version__ = "0.1.0"
 
@@ -24,6 +25,10 @@ __all__ = [
     "User",
     "Repository",
     "Issue",
+    "Commit",
+    "Comparison",
+    "Branch",
+    "Tag",
     "GitHubError",
     "AuthError",
     "APIError",
