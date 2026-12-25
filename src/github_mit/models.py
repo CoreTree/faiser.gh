@@ -71,6 +71,20 @@ class Repository(Resource):
             payload["body"] = body
         return Issue(self._r, self._r.json("POST", f"/repos/{self.full_name}/issues", json=payload))
 
+    def license(self) -> dict[str, Any] | None:
+        """The detected license file: ``license`` (key, spdx_id…), ``content`` (base64), ``path``.
+        None if GitHub found no license."""
+        from .errors import NotFound
+
+        try:
+            return self._r.json("GET", f"/repos/{self.full_name}/license")
+        except NotFound:
+            return None
+
+    def community_profile(self) -> dict[str, Any]:
+        """``health_percentage`` and which community files (README, CONTRIBUTING…) exist."""
+        return self._r.json("GET", f"/repos/{self.full_name}/community/profile")
+
 
 class Issue(Resource):
     number: int

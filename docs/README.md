@@ -7,6 +7,7 @@
 | [Getting started](getting-started.md) | Install, first request, the shape of the library |
 | [Authentication](authentication.md) | Tokens, the `gh` CLI, GitHub Apps, anonymous access, Enterprise Server |
 | [Working with resources](resources.md) | Users, repositories, issues, search, and how model objects behave |
+| [Utilities](utilities.md) | Rate-limit buckets, meta, API versions, Markdown, licenses, gitignore templates |
 | [Any endpoint: `request` and `paginate`](raw-requests.md) | Calling endpoints the library doesn't wrap yet |
 | [Errors and rate limits](errors-and-rate-limits.md) | The exception hierarchy, retrying, reading rate-limit state |
 | [API reference](api-reference.md) | Every public class, method and parameter |
