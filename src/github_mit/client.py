@@ -6,6 +6,8 @@ import requests
 
 from ._http import DEFAULT_API_VERSION, DEFAULT_BASE_URL, RateLimit, Requester
 from .auth import Auth
+from .activity import Event, Notification
+from .errors import NotFound
 from .models import Repository, User
 
 
@@ -41,6 +43,49 @@ class GitHub:
     def repo(self, full_name: str) -> Repository:
         """``full_name`` is ``"owner/name"``."""
         return Repository(self._r, self._r.json("GET", f"/repos/{full_name}"))
+
+    # --- activity ----------------------------------------------------------
+    def starred(self, **params: Any) -> Iterator[Repository]:
+        """Repositories the authenticated user has starred."""
+        for item in self._r.paginate("/user/starred", params=params):
+            yield Repository(self._r, item)
+
+    def has_starred(self, full_name: str) -> bool:
+        try:
+            self._r.request("GET", f"/user/starred/{full_name}")
+        except NotFound:
+            return False
+        return True
+
+    def star(self, full_name: str) -> None:
+        self._r.request("PUT", f"/user/starred/{full_name}")
+
+    def unstar(self, full_name: str) -> None:
+        self._r.request("DELETE", f"/user/starred/{full_name}")
+
+    def watched(self) -> Iterator[Repository]:
+        """Repositories the authenticated user watches."""
+        for item in self._r.paginate("/user/subscriptions"):
+            yield Repository(self._r, item)
+
+    def notifications(self, all: bool = False, **params: Any) -> Iterator[Notification]:
+        """Unread notifications (``all=True`` includes read ones). ``params``: ``participating``,
+        ``since``, ``before``. Needs a classic token with ``notifications`` scope, or ``gh``'s token."""
+        params = {"all": str(all).lower(), **{k: str(v).lower() if isinstance(v, bool) else v for k, v in params.items()}}
+        for item in self._r.paginate("/notifications", params=params):
+            yield Notification(self._r, item)
+
+    def notification(self, thread_id: str | int) -> Notification:
+        return Notification(self._r, self._r.json("GET", f"/notifications/threads/{thread_id}"))
+
+    def mark_notifications_read(self, last_read_at: str | None = None) -> None:
+        """Mark everything up to ``last_read_at`` (ISO 8601; default now) as read."""
+        self._r.request("PUT", "/notifications", json={"last_read_at": last_read_at} if last_read_at else {})
+
+    def public_events(self) -> Iterator[Event]:
+        """Recent public events across GitHub (delayed by about five minutes)."""
+        for item in self._r.paginate("/events"):
+            yield Event(self._r, item)
 
     def search_repos(self, query: str, **params: Any) -> Iterator[Repository]:
         for item in self._r.paginate("/search/repositories", params={"q": query, **params}, item_key="items"):
