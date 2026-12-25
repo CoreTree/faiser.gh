@@ -11,6 +11,7 @@ from typing import TYPE_CHECKING, Any, Iterator
 
 if TYPE_CHECKING:
     from ._http import Requester
+    from .comments import IssueComment, IssueEvent
 
 
 class Resource:
@@ -71,6 +72,25 @@ class Repository(Resource):
             payload["body"] = body
         return Issue(self._r, self._r.json("POST", f"/repos/{self.full_name}/issues", json=payload))
 
+    # --- issue comments and events ---------------------------------------------
+    def issue_comments(self, **params: Any) -> Iterator[IssueComment]:
+        """Comments on every issue and PR. ``params``: ``sort``, ``direction``, ``since``."""
+        from .comments import IssueComment
+
+        for item in self._r.paginate(f"/repos/{self.full_name}/issues/comments", params=params):
+            yield IssueComment(self._r, item)
+
+    def issue_comment(self, comment_id: int) -> IssueComment:
+        from .comments import IssueComment
+
+        return IssueComment(self._r, self._r.json("GET", f"/repos/{self.full_name}/issues/comments/{comment_id}"))
+
+    def issue_events(self) -> Iterator[IssueEvent]:
+        from .comments import IssueEvent
+
+        for item in self._r.paginate(f"/repos/{self.full_name}/issues/events"):
+            yield IssueEvent(self._r, item)
+
 
 class Issue(Resource):
     number: int
@@ -88,8 +108,38 @@ class Issue(Resource):
     def user(self) -> User:
         return User(self._r, self.raw["user"])
 
-    def comment(self, body: str) -> dict[str, Any]:
-        return self._r.json("POST", f"{self.raw['url']}/comments", json={"body": body})
+    def comment(self, body: str) -> IssueComment:
+        from .comments import IssueComment
+
+        return IssueComment(self._r, self._r.json("POST", f"{self.raw['url']}/comments", json={"body": body}))
+
+    def comments(self, since: str | None = None) -> Iterator[IssueComment]:
+        """Oldest first. ``since`` is an ISO 8601 timestamp."""
+        from .comments import IssueComment
+
+        params = {"since": since} if since else None
+        for item in self._r.paginate(f"{self.raw['url']}/comments", params=params):
+            yield IssueComment(self._r, item)
+
+    def events(self) -> Iterator[IssueEvent]:
+        from .comments import IssueEvent
+
+        for item in self._r.paginate(f"{self.raw['url']}/events"):
+            yield IssueEvent(self._r, item)
+
+    def timeline(self) -> Iterator[Resource]:
+        """Everything that happened, in order: comments as :class:`IssueComment`, the rest as :class:`IssueEvent`."""
+        from .comments import timeline_item
+
+        for item in self._r.paginate(f"{self.raw['url']}/timeline"):
+            yield timeline_item(self._r, item)
+
+    def lock(self, reason: str | None = None) -> None:
+        """``reason``: ``off-topic``, ``too heated``, ``resolved`` or ``spam``."""
+        self._r.request("PUT", f"{self.raw['url']}/lock", json={"lock_reason": reason} if reason else None)
+
+    def unlock(self) -> None:
+        self._r.request("DELETE", f"{self.raw['url']}/lock")
 
     def edit(self, **fields: Any) -> Issue:
         self.raw = self._r.json("PATCH", self.raw["url"], json=fields)

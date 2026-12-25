@@ -12,6 +12,7 @@ from .errors import (
     RateLimited,
     ValidationFailed,
 )
+from .comments import IssueComment, IssueEvent
 from .models import Issue, Repository, User
 
 __version__ = "0.1.0"
@@ -24,6 +25,8 @@ __all__ = [
     "User",
     "Repository",
     "Issue",
+    "IssueComment",
+    "IssueEvent",
     "GitHubError",
     "AuthError",
     "APIError",
