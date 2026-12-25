@@ -6,7 +6,8 @@ import requests
 
 from ._http import DEFAULT_API_VERSION, DEFAULT_BASE_URL, RateLimit, Requester
 from .auth import Auth
-from .models import Repository, User
+from .models import Issue, Repository, User
+from .search import CodeResult, CommitResult, search, search_count
 
 
 class GitHub:
@@ -42,9 +43,37 @@ class GitHub:
         """``full_name`` is ``"owner/name"``."""
         return Repository(self._r, self._r.json("GET", f"/repos/{full_name}"))
 
-    def search_repos(self, query: str, **params: Any) -> Iterator[Repository]:
-        for item in self._r.paginate("/search/repositories", params={"q": query, **params}, item_key="items"):
+    # --- search ----------------------------------------------------------
+    # ``params`` are ``sort`` and ``order``; ``text_match=True`` adds matched snippets.
+    def search_repos(self, query: str, *, text_match: bool = False, **params: Any) -> Iterator[Repository]:
+        for item in search(self._r, "repositories", query, text_match=text_match, **params):
             yield Repository(self._r, item)
+
+    def search_code(self, query: str, *, text_match: bool = False, **params: Any) -> Iterator[CodeResult]:
+        """Needs authentication. Query must include a term, e.g. ``"Requester repo:octo/x"``."""
+        for item in search(self._r, "code", query, text_match=text_match, **params):
+            yield CodeResult(self._r, item)
+
+    def search_issues(self, query: str, *, text_match: bool = False, **params: Any) -> Iterator[Issue]:
+        """Issues and pull requests. Include ``is:issue`` or ``is:pr`` in the query."""
+        for item in search(self._r, "issues", query, text_match=text_match, **params):
+            yield Issue(self._r, item)
+
+    def search_users(self, query: str, *, text_match: bool = False, **params: Any) -> Iterator[User]:
+        """Users and organizations (``type:org``)."""
+        for item in search(self._r, "users", query, text_match=text_match, **params):
+            yield User(self._r, item)
+
+    def search_commits(self, query: str, *, text_match: bool = False, **params: Any) -> Iterator[CommitResult]:
+        for item in search(self._r, "commits", query, text_match=text_match, **params):
+            yield CommitResult(self._r, item)
+
+    def search_topics(self, query: str, **params: Any) -> Iterator[dict[str, Any]]:
+        yield from search(self._r, "topics", query, **params)
+
+    def search_count(self, kind: str, query: str) -> int:
+        """How many results a query has. ``kind``: repositories, code, issues, users, commits, topics."""
+        return search_count(self._r, kind, query)
 
     # --- escape hatches --------------------------------------------------
     def request(self, method: str, path: str, **kwargs: Any) -> Any:

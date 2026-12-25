@@ -13,6 +13,7 @@ from .errors import (
     ValidationFailed,
 )
 from .models import Issue, Repository, User
+from .search import CodeResult, CommitResult
 
 __version__ = "0.1.0"
 
@@ -24,6 +25,8 @@ __all__ = [
     "User",
     "Repository",
     "Issue",
+    "CodeResult",
+    "CommitResult",
     "GitHubError",
     "AuthError",
     "APIError",
