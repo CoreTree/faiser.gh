@@ -42,6 +42,12 @@ class GitHub:
         """``full_name`` is ``"owner/name"``."""
         return Repository(self._r, self._r.json("GET", f"/repos/{full_name}"))
 
+    def create_repo(self, name: str, **fields: Any) -> Repository:
+        """A repository for the authenticated user. ``fields``: ``private``, ``description``,
+        ``auto_init``, ``gitignore_template``, ``license_template``, ``has_issues``…
+        For an organization use ``POST /orgs/{org}/repos``."""
+        return Repository(self._r, self._r.json("POST", "/user/repos", json={"name": name, **fields}))
+
     def search_repos(self, query: str, **params: Any) -> Iterator[Repository]:
         for item in self._r.paginate("/search/repositories", params={"q": query, **params}, item_key="items"):
             yield Repository(self._r, item)

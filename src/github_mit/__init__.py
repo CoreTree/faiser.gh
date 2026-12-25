@@ -13,6 +13,7 @@ from .errors import (
     ValidationFailed,
 )
 from .models import Issue, Repository, User
+from .repo_admin import DeployKey, Hook
 
 __version__ = "0.1.0"
 
@@ -24,6 +25,8 @@ __all__ = [
     "User",
     "Repository",
     "Issue",
+    "Hook",
+    "DeployKey",
     "GitHubError",
     "AuthError",
     "APIError",
