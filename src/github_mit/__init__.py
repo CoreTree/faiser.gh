@@ -2,6 +2,7 @@
 
 from .auth import AppInstallation, NoAuth, Token
 from .client import GitHub
+from .deployments import Deployment, Environment, Pages
 from .errors import (
     APIError,
     AuthError,
@@ -13,6 +14,8 @@ from .errors import (
     ValidationFailed,
 )
 from .models import Issue, Repository, User
+from .packages import Package, PackageVersion
+from .security import Alert, Security
 
 __version__ = "0.1.0"
 
@@ -24,6 +27,13 @@ __all__ = [
     "User",
     "Repository",
     "Issue",
+    "Deployment",
+    "Environment",
+    "Pages",
+    "Package",
+    "PackageVersion",
+    "Security",
+    "Alert",
     "GitHubError",
     "AuthError",
     "APIError",

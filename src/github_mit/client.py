@@ -7,6 +7,7 @@ import requests
 from ._http import DEFAULT_API_VERSION, DEFAULT_BASE_URL, RateLimit, Requester
 from .auth import Auth
 from .models import Repository, User
+from .packages import Package, check_type, packages_path
 
 
 class GitHub:
@@ -41,6 +42,29 @@ class GitHub:
     def repo(self, full_name: str) -> Repository:
         """``full_name`` is ``"owner/name"``."""
         return Repository(self._r, self._r.json("GET", f"/repos/{full_name}"))
+
+    # --- packages ----------------------------------------------------------
+    def packages(
+        self, package_type: str, *, user: str | None = None, org: str | None = None, **params: Any
+    ) -> Iterator[Package]:
+        """Packages of one type (npm, maven, rubygems, docker, nuget, container) for you, ``user`` or ``org``.
+        Needs a classic token with ``read:packages``. ``params``: ``visibility``."""
+        path = packages_path(user, org)
+        for item in self._r.paginate(path, params={"package_type": check_type(package_type), **params}):
+            yield Package(self._r, item)
+
+    def package(self, package_type: str, name: str, *, user: str | None = None, org: str | None = None) -> Package:
+        path = f"{packages_path(user, org)}/{check_type(package_type)}/{name}"
+        return Package(self._r, self._r.json("GET", path))
+
+    # --- global advisories -------------------------------------------------
+    def advisories(self, **params: Any) -> Iterator[dict[str, Any]]:
+        """The GitHub Advisory Database. ``params``: ``ghsa_id``, ``cve_id``, ``ecosystem``, ``severity``,
+        ``affects`` (e.g. ``"requests@2.30.0"``), ``type`` (reviewed/malware/unreviewed)."""
+        yield from self._r.paginate("/advisories", params=params)
+
+    def advisory(self, ghsa_id: str) -> dict[str, Any]:
+        return self._r.json("GET", f"/advisories/{ghsa_id}")
 
     def search_repos(self, query: str, **params: Any) -> Iterator[Repository]:
         for item in self._r.paginate("/search/repositories", params={"q": query, **params}, item_key="items"):
