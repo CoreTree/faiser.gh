@@ -119,13 +119,15 @@ class Repository(Resource):
         from .security import Security
 
         return Security(self._r, self.full_name)
-    
+
+    @property
     def git(self) -> Git:
         """The low-level Git database: refs, blobs, trees, commits, tags."""
         from .git import Git
 
         return Git(self._r, self.full_name)
-    
+
+    @property
     def actions(self) -> Actions:
         """GitHub Actions: workflows, runs, jobs, artifacts, secrets, variables."""
         from .actions import Actions
