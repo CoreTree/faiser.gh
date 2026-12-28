@@ -71,7 +71,11 @@ rl.limit, rl.remaining, rl.reset_at, rl.resource    # e.g. 5000, 4999, 179806306
 
 Search, GraphQL and other APIs have their own buckets. `rl.resource` tells you which
 bucket the last response counted against. For the full picture, call
-`gh.request("GET", "/rate_limit")` (it doesn't count against your limit).
+`gh.rate_limit_status()`, which doesn't count against your limit:
+
+```python
+gh.rate_limit_status()["search"]      # {"limit": 30, "remaining": 29, "reset": 1798..., "used": 1}
+```
 
 ### Waiting out a limit
 
