@@ -6,6 +6,9 @@ import requests
 
 from ._http import DEFAULT_API_VERSION, DEFAULT_BASE_URL, RateLimit, Requester
 from .auth import Auth
+from .gists import Gist, files_payload
+from .models import Repository, User
+from .reactions import Reactions, reactions_for
 from .activity import Event, Notification
 from .errors import NotFound
 from .models import Issue, Repository, User
@@ -47,6 +50,33 @@ class GitHub:
         """``full_name`` is ``"owner/name"``."""
         return Repository(self._r, self._r.json("GET", f"/repos/{full_name}"))
 
+    # --- gists -------------------------------------------------------------
+    def gist(self, gist_id: str) -> Gist:
+        return Gist(self._r, self._r.json("GET", f"/gists/{gist_id}"))
+
+    def gists(self, since: str | None = None) -> Iterator[Gist]:
+        """Your gists (anonymous: public gists)."""
+        for item in self._r.paginate("/gists", params={"since": since} if since else None):
+            yield Gist(self._r, item)
+
+    def public_gists(self) -> Iterator[Gist]:
+        for item in self._r.paginate("/gists/public"):
+            yield Gist(self._r, item)
+
+    def starred_gists(self) -> Iterator[Gist]:
+        for item in self._r.paginate("/gists/starred"):
+            yield Gist(self._r, item)
+
+    def create_gist(self, files: dict[str, str], description: str | None = None, public: bool = False) -> Gist:
+        payload: dict[str, Any] = {"files": files_payload(files), "public": public}  # type: ignore[arg-type]
+        if description is not None:
+            payload["description"] = description
+        return Gist(self._r, self._r.json("POST", "/gists", json=payload))
+
+    # --- reactions ---------------------------------------------------------
+    def reactions(self, subject: Any) -> Reactions:
+        """Reactions on anything with an API ``url`` (a model or the URL itself)."""
+        return reactions_for(self._r, subject)
     # --- activity ----------------------------------------------------------
     def starred(self, **params: Any) -> Iterator[Repository]:
         """Repositories the authenticated user has starred."""

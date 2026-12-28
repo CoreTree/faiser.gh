@@ -7,6 +7,7 @@
 | [Getting started](getting-started.md) | Install, first request, the shape of the library |
 | [Authentication](authentication.md) | Tokens, the `gh` CLI, GitHub Apps, anonymous access, Enterprise Server |
 | [Working with resources](resources.md) | Users, repositories, issues, search, and how model objects behave |
+| [Gists, reactions and the Git database](gists-reactions-git.md) | Gists; emoji reactions; refs, blobs, trees, commits, multi-file commits |
 | [Checks and statuses](checks-statuses.md) | Check runs and suites, commit statuses |
 | [Activity](activity.md) | Stars, watching, notifications, event feeds |
 | [Repository administration](repo-admin.md) | Create, edit, fork, transfer, delete; collaborators; topics; webhooks; deploy keys |

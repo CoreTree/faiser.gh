@@ -15,6 +15,10 @@ from .errors import (
     RateLimited,
     ValidationFailed,
 )
+from .gists import Gist
+from .git import Git
+from .models import Issue, Repository, User
+from .reactions import Reactions
 from .comments import IssueComment, IssueEvent
 from .labels import Label, Milestone
 from .contents import Content
@@ -36,6 +40,9 @@ __all__ = [
     "User",
     "Repository",
     "Issue",
+    "Gist",
+    "Git",
+    "Reactions",
     "CheckRun",
     "CheckSuite",
     "CombinedStatus",

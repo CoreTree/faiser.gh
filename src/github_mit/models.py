@@ -11,6 +11,9 @@ from typing import TYPE_CHECKING, Any, Iterator
 
 if TYPE_CHECKING:
     from ._http import Requester
+    from .gists import Gist
+    from .git import Git
+    from .reactions import Reactions
     from .checks import CheckRun, CheckSuite, CombinedStatus
     from .activity import Event, Notification
     from .repo_admin import DeployKey, Hook
@@ -55,6 +58,12 @@ class User(Resource):
         for item in self._r.paginate(f"/users/{self.login}/repos", params=params):
             yield Repository(self._r, item)
 
+    def gists(self, since: str | None = None) -> Iterator[Gist]:
+        from .gists import Gist
+
+        for item in self._r.paginate(f"/users/{self.login}/gists", params={"since": since} if since else None):
+            yield Gist(self._r, item)
+    
     def starred(self, **params: Any) -> Iterator[Repository]:
         """``params``: ``sort`` (created/updated), ``direction``."""
         for item in self._r.paginate(f"/users/{self.login}/starred", params=params):
@@ -96,6 +105,12 @@ class Repository(Resource):
         return User(self._r, self.raw["owner"])
 
     @property
+    def git(self) -> Git:
+        """The low-level Git database: refs, blobs, trees, commits, tags."""
+        from .git import Git
+
+        return Git(self._r, self.full_name)
+    
     def actions(self) -> Actions:
         """GitHub Actions: workflows, runs, jobs, artifacts, secrets, variables."""
         from .actions import Actions
@@ -616,6 +631,16 @@ class Issue(Resource):
     def user(self) -> User:
         return User(self._r, self.raw["user"])
 
+    @property
+    def reactions(self) -> Reactions:
+        """``issue.reactions.add("+1")``, ``list(issue.reactions)``, ``.counts()``, ``.delete(id)``."""
+        from .reactions import Reactions
+
+        return Reactions(self._r, self.raw["url"])
+
+    def comment(self, body: str) -> dict[str, Any]:
+        return self._r.json("POST", f"{self.raw['url']}/comments", json={"body": body})
+    
     def comment(self, body: str) -> IssueComment:
         from .comments import IssueComment
 
