@@ -11,6 +11,7 @@ from typing import TYPE_CHECKING, Any, Iterator
 
 if TYPE_CHECKING:
     from ._http import Requester
+    from .actions import Actions
     from .orgs import Organization
     from .comments import IssueComment, IssueEvent
     from .labels import Label, Milestone
@@ -70,6 +71,13 @@ class Repository(Resource):
     @property
     def owner(self) -> User:
         return User(self._r, self.raw["owner"])
+
+    @property
+    def actions(self) -> Actions:
+        """GitHub Actions: workflows, runs, jobs, artifacts, secrets, variables."""
+        from .actions import Actions
+
+        return Actions(self._r, self.full_name)
 
     def issues(self, state: str = "open", **params: Any) -> Iterator[Issue]:
         """Issues *and* pull requests, as GitHub's issues endpoint returns both."""
