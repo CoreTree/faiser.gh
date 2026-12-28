@@ -14,6 +14,7 @@ from .errors import (
 )
 from .contents import Content
 from .models import Issue, Repository, User
+from .releases import Release, ReleaseAsset
 from .refs import Branch, Commit, Comparison, Tag
 from .pulls import PullRequest, PullReview, ReviewComment
 
@@ -27,6 +28,8 @@ __all__ = [
     "User",
     "Repository",
     "Issue",
+    "Release",
+    "ReleaseAsset",
     "Commit",
     "Comparison",
     "Branch",

@@ -4,9 +4,10 @@ The library wraps only a few resources so far, but every REST endpoint is reacha
 These methods use the same auth, headers, error handling and rate-limit tracking as the
 wrapped ones.
 
-## `gh.request(method, path, *, params=None, json=None, headers=None)`
+## `gh.request(method, path, *, params=None, json=None, data=None, headers=None)`
 
 Returns decoded JSON, or `None` when the response has no body (e.g. `204 No Content`).
+`data` sends raw bytes instead of JSON; set `Content-Type` in `headers`.
 
 ```python
 # Read
