@@ -8,6 +8,16 @@
 | [Authentication](authentication.md) | Tokens, the `gh` CLI, GitHub Apps, anonymous access, Enterprise Server |
 | [Working with resources](resources.md) | Users, repositories, issues, search, and how model objects behave |
 | [Checks and statuses](checks-statuses.md) | Check runs and suites, commit statuses |
+| [Activity](activity.md) | Stars, watching, notifications, event feeds |
+| [Repository administration](repo-admin.md) | Create, edit, fork, transfer, delete; collaborators; topics; webhooks; deploy keys |
+| [GitHub Actions](actions.md) | Workflows, runs, jobs, logs, artifacts, secrets, variables |
+| [Organizations and teams](orgs-teams.md) | Org repos and members, teams, team membership and repo access |
+| [Issue comments and events](issue-comments-events.md) | Comments, events, timelines, locking |
+| [Labels and milestones](labels-milestones.md) | Managing labels and milestones, labelling issues |
+| [Releases](releases.md) | Releases, release notes, uploading and downloading assets |
+| [Commits, branches and tags](commits-branches-tags.md) | History, comparing refs, branch protection, merging |
+| [Repository contents](contents.md) | Reading, writing and deleting files; README; archives |
+| [Pull requests](pull-requests.md) | PRs, merging, reviews, review comments |
 | [Any endpoint: `request` and `paginate`](raw-requests.md) | Calling endpoints the library doesn't wrap yet |
 | [Errors and rate limits](errors-and-rate-limits.md) | The exception hierarchy, retrying, reading rate-limit state |
 | [API reference](api-reference.md) | Every public class, method and parameter |
