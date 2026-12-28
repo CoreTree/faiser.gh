@@ -78,7 +78,7 @@ issue = repo.create_issue(
     assignees=["octocat"],
 )
 
-issue.comment("Thanks, looking into it.")       # returns the new comment as a dict
+issue.comment("Thanks, looking into it.")       # returns an IssueComment
 issue.edit(state="closed", state_reason="completed")   # updates issue.raw in place
 issue.user                                      # author, as a User
 ```
@@ -88,10 +88,21 @@ issue.user                                      # author, as a User
 ```python
 for repo in gh.search_repos("language:python stars:>10000", sort="stars"):
     print(repo.full_name, repo.stargazers_count)
+
+gh.search_issues("repo:python/cpython is:issue is:open label:type-bug")    # Issue objects
+gh.search_users("location:Berlin followers:>500 type:user")                 # User objects
+gh.search_code("Requester repo:octo/x language:python")                    # CodeResult (auth required)
+gh.search_commits("repo:octo/x author:octocat fix")                        # CommitResult
+gh.search_topics("machine-learning is:featured")                           # dicts
+gh.search_count("issues", "repo:python/cpython is:pr is:open")             # one cheap request
 ```
 
-The query uses [GitHub's search syntax](https://docs.github.com/en/search-github/searching-on-github/searching-for-repositories).
-The search API returns at most 1,000 results per query and has its own, lower rate limit.
+Pass `text_match=True` to get matched snippets (`result.fragments` on code results,
+`raw["text_matches"]` on the rest). `sort=` and `order=` work on every search.
+
+The query uses [GitHub's search syntax](https://docs.github.com/en/search-github/searching-on-github).
+Each search returns at most 1,000 results and has its own rate limit: 30 requests a minute
+(10 for code search) when authenticated.
 
 ## Stopping early
 
