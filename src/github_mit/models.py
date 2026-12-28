@@ -12,6 +12,8 @@ from typing import TYPE_CHECKING, Any, Iterator
 if TYPE_CHECKING:
     from ._http import Requester
     from .refs import Branch, Commit, Comparison, Tag
+    from .contents import Content
+    from .pulls import PullRequest, ReviewComment
 
 
 class Resource:
@@ -113,6 +115,100 @@ class Repository(Resource):
 
         for item in self._r.paginate(f"/repos/{self.full_name}/tags"):
             yield Tag(self._r, item)
+    # --- contents -------------------------------------------------------------
+    def contents(self, path: str = "", ref: str | None = None) -> Content | list[Content]:
+        """A file (a :class:`Content`) or a directory (a list of them). ``ref``: branch, tag or SHA."""
+        from .contents import Content
+
+        params = {"ref": ref} if ref else None
+        data = self._r.json("GET", f"/repos/{self.full_name}/contents/{path.strip('/')}", params=params)
+        if isinstance(data, list):
+            return [Content(self._r, item) for item in data]
+        return Content(self._r, data)
+
+    def file(self, path: str, ref: str | None = None) -> Content:
+        """Like :meth:`contents` but insists on a file."""
+        item = self.contents(path, ref)
+        if isinstance(item, list) or not item.is_file:
+            raise ValueError(f"{path!r} is not a file")
+        return item
+
+    def readme(self, ref: str | None = None, dir: str = "") -> Content:
+        from .contents import Content
+
+        path = f"/repos/{self.full_name}/readme" + (f"/{dir.strip('/')}" if dir else "")
+        return Content(self._r, self._r.json("GET", path, params={"ref": ref} if ref else None))
+
+    def put_file(
+        self,
+        path: str,
+        message: str,
+        content: bytes | str,
+        *,
+        sha: str | None = None,
+        branch: str | None = None,
+        committer: dict[str, str] | None = None,
+    ) -> dict[str, Any]:
+        """Create a file, or update one (pass its current blob ``sha``). Returns ``{"content", "commit"}``."""
+        from .contents import commit_payload, encode
+
+        payload = commit_payload(message, branch, committer, content=encode(content), sha=sha)
+        return self._r.json("PUT", f"/repos/{self.full_name}/contents/{path.strip('/')}", json=payload)
+
+    def delete_file(
+        self, path: str, message: str, sha: str, *, branch: str | None = None, committer: dict[str, str] | None = None
+    ) -> dict[str, Any]:
+        from .contents import commit_payload
+
+        payload = commit_payload(message, branch, committer, sha=sha)
+        return self._r.json("DELETE", f"/repos/{self.full_name}/contents/{path.strip('/')}", json=payload)
+
+    def raw_file(self, path: str, ref: str | None = None) -> bytes:
+        """File bytes via the raw media type; works for files up to 100 MB."""
+        resp = self._r.request(
+            "GET",
+            f"/repos/{self.full_name}/contents/{path.strip('/')}",
+            params={"ref": ref} if ref else None,
+            headers={"Accept": "application/vnd.github.raw+json"},
+        )
+        return resp.content
+
+    def archive(self, format: str = "tarball", ref: str = "") -> bytes:
+        """The repository as a ``tarball`` or ``zipball`` (follows the redirect to codeload)."""
+        if format not in ("tarball", "zipball"):
+            raise ValueError("format must be 'tarball' or 'zipball'")
+        path = f"/repos/{self.full_name}/{format}" + (f"/{ref}" if ref else "")
+        return self._r.request("GET", path).content
+    # --- pull requests ------------------------------------------------------
+    def pulls(self, state: str = "open", **params: Any) -> Iterator[PullRequest]:
+        """``params``: ``head`` (``"user:branch"``), ``base``, ``sort``, ``direction``."""
+        from .pulls import PullRequest
+
+        for item in self._r.paginate(f"/repos/{self.full_name}/pulls", params={"state": state, **params}):
+            yield PullRequest(self._r, item)
+
+    def pull(self, number: int) -> PullRequest:
+        from .pulls import PullRequest
+
+        return PullRequest(self._r, self._r.json("GET", f"/repos/{self.full_name}/pulls/{number}"))
+
+    def create_pull(
+        self, title: str, head: str, base: str, body: str | None = None, *, draft: bool = False, **fields: Any
+    ) -> PullRequest:
+        """``head`` is a branch name, or ``"owner:branch"`` for a fork."""
+        from .pulls import PullRequest
+
+        payload = {"title": title, "head": head, "base": base, "draft": draft, **fields}
+        if body is not None:
+            payload["body"] = body
+        return PullRequest(self._r, self._r.json("POST", f"/repos/{self.full_name}/pulls", json=payload))
+
+    def review_comments(self, **params: Any) -> Iterator[ReviewComment]:
+        """Diff comments on every pull request in the repository."""
+        from .pulls import ReviewComment
+
+        for item in self._r.paginate(f"/repos/{self.full_name}/pulls/comments", params=params):
+            yield ReviewComment(self._r, item)
 
 
 class Issue(Resource):
@@ -126,6 +222,12 @@ class Issue(Resource):
     @property
     def is_pull_request(self) -> bool:
         return "pull_request" in self.raw
+
+    def as_pull_request(self) -> PullRequest:
+        """Fetch the pull request behind an issue whose :attr:`is_pull_request` is true."""
+        from .pulls import PullRequest
+
+        return PullRequest(self._r, self._r.json("GET", self.raw["pull_request"]["url"]))
 
     @property
     def user(self) -> User:

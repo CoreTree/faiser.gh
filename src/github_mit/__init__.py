@@ -12,8 +12,10 @@ from .errors import (
     RateLimited,
     ValidationFailed,
 )
+from .contents import Content
 from .models import Issue, Repository, User
 from .refs import Branch, Commit, Comparison, Tag
+from .pulls import PullRequest, PullReview, ReviewComment
 
 __version__ = "0.1.0"
 
@@ -29,6 +31,10 @@ __all__ = [
     "Comparison",
     "Branch",
     "Tag",
+    "Content",
+    "PullRequest",
+    "PullReview",
+    "ReviewComment",
     "GitHubError",
     "AuthError",
     "APIError",
