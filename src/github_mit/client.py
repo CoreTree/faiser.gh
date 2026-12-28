@@ -6,8 +6,16 @@ import requests
 
 from ._http import DEFAULT_API_VERSION, DEFAULT_BASE_URL, RateLimit, Requester
 from .auth import Auth
+from .gists import Gist, files_payload
 from .models import Repository, User
 from .packages import Package, check_type, packages_path
+from .reactions import Reactions, reactions_for
+from .activity import Event, Notification
+from .errors import NotFound
+from .models import Issue, Repository, User
+from .search import CodeResult, CommitResult, search, search_count
+from .models import Repository, User
+from .orgs import Organization
 
 
 class GitHub:
@@ -65,10 +73,129 @@ class GitHub:
 
     def advisory(self, ghsa_id: str) -> dict[str, Any]:
         return self._r.json("GET", f"/advisories/{ghsa_id}")
+    
+    # --- gists -------------------------------------------------------------
+    def gist(self, gist_id: str) -> Gist:
+        return Gist(self._r, self._r.json("GET", f"/gists/{gist_id}"))
+
+    def gists(self, since: str | None = None) -> Iterator[Gist]:
+        """Your gists (anonymous: public gists)."""
+        for item in self._r.paginate("/gists", params={"since": since} if since else None):
+            yield Gist(self._r, item)
+
+    def public_gists(self) -> Iterator[Gist]:
+        for item in self._r.paginate("/gists/public"):
+            yield Gist(self._r, item)
+
+    def starred_gists(self) -> Iterator[Gist]:
+        for item in self._r.paginate("/gists/starred"):
+            yield Gist(self._r, item)
+
+    def create_gist(self, files: dict[str, str], description: str | None = None, public: bool = False) -> Gist:
+        payload: dict[str, Any] = {"files": files_payload(files), "public": public}  # type: ignore[arg-type]
+        if description is not None:
+            payload["description"] = description
+        return Gist(self._r, self._r.json("POST", "/gists", json=payload))
+
+    # --- reactions ---------------------------------------------------------
+    def reactions(self, subject: Any) -> Reactions:
+        """Reactions on anything with an API ``url`` (a model or the URL itself)."""
+        return reactions_for(self._r, subject)
+    # --- activity ----------------------------------------------------------
+    def starred(self, **params: Any) -> Iterator[Repository]:
+        """Repositories the authenticated user has starred."""
+        for item in self._r.paginate("/user/starred", params=params):
+            yield Repository(self._r, item)
+
+    def has_starred(self, full_name: str) -> bool:
+        try:
+            self._r.request("GET", f"/user/starred/{full_name}")
+        except NotFound:
+            return False
+        return True
+
+    def star(self, full_name: str) -> None:
+        self._r.request("PUT", f"/user/starred/{full_name}")
+
+    def unstar(self, full_name: str) -> None:
+        self._r.request("DELETE", f"/user/starred/{full_name}")
+
+    def watched(self) -> Iterator[Repository]:
+        """Repositories the authenticated user watches."""
+        for item in self._r.paginate("/user/subscriptions"):
+            yield Repository(self._r, item)
+
+    def notifications(self, all: bool = False, **params: Any) -> Iterator[Notification]:
+        """Unread notifications (``all=True`` includes read ones). ``params``: ``participating``,
+        ``since``, ``before``. Needs a classic token with ``notifications`` scope, or ``gh``'s token."""
+        params = {"all": str(all).lower(), **{k: str(v).lower() if isinstance(v, bool) else v for k, v in params.items()}}
+        for item in self._r.paginate("/notifications", params=params):
+            yield Notification(self._r, item)
+
+    def notification(self, thread_id: str | int) -> Notification:
+        return Notification(self._r, self._r.json("GET", f"/notifications/threads/{thread_id}"))
+
+    def mark_notifications_read(self, last_read_at: str | None = None) -> None:
+        """Mark everything up to ``last_read_at`` (ISO 8601; default now) as read."""
+        self._r.request("PUT", "/notifications", json={"last_read_at": last_read_at} if last_read_at else {})
+
+    def public_events(self) -> Iterator[Event]:
+        """Recent public events across GitHub (delayed by about five minutes)."""
+        for item in self._r.paginate("/events"):
+            yield Event(self._r, item)
+    
+    def create_repo(self, name: str, **fields: Any) -> Repository:
+        """A repository for the authenticated user. ``fields``: ``private``, ``description``,
+        ``auto_init``, ``gitignore_template``, ``license_template``, ``has_issues``…
+        For an organization use ``POST /orgs/{org}/repos``."""
+        return Repository(self._r, self._r.json("POST", "/user/repos", json={"name": name, **fields}))
+    
+    # --- search ----------------------------------------------------------
+    # ``params`` are ``sort`` and ``order``; ``text_match=True`` adds matched snippets.
+    def org(self, login: str) -> Organization:
+        return Organization(self._r, self._r.json("GET", f"/orgs/{login}"))
+
+    def orgs(self) -> Iterator[Organization]:
+        """Organizations the authenticated user belongs to (``read:org`` scope for private memberships)."""
+        for item in self._r.paginate("/user/orgs"):
+            yield Organization(self._r, item)
+
+    def my_teams(self) -> Iterator[Any]:
+        """Teams the authenticated user belongs to, across organizations."""
+        from .orgs import Team
+
+        for item in self._r.paginate("/user/teams"):
+            yield Team(self._r, item)
 
     def search_repos(self, query: str, **params: Any) -> Iterator[Repository]:
         for item in self._r.paginate("/search/repositories", params={"q": query, **params}, item_key="items"):
             yield Repository(self._r, item)
+
+    def search_code(self, query: str, *, text_match: bool = False, **params: Any) -> Iterator[CodeResult]:
+        """Needs authentication. Query must include a term, e.g. ``"Requester repo:octo/x"``."""
+        for item in search(self._r, "code", query, text_match=text_match, **params):
+            yield CodeResult(self._r, item)
+
+    def search_issues(self, query: str, *, text_match: bool = False, **params: Any) -> Iterator[Issue]:
+        """Issues and pull requests. Include ``is:issue`` or ``is:pr`` in the query."""
+        for item in search(self._r, "issues", query, text_match=text_match, **params):
+            yield Issue(self._r, item)
+
+    def search_users(self, query: str, *, text_match: bool = False, **params: Any) -> Iterator[User]:
+        """Users and organizations (``type:org``)."""
+        for item in search(self._r, "users", query, text_match=text_match, **params):
+            yield User(self._r, item)
+
+    def search_commits(self, query: str, *, text_match: bool = False, **params: Any) -> Iterator[CommitResult]:
+        for item in search(self._r, "commits", query, text_match=text_match, **params):
+            yield CommitResult(self._r, item)
+
+    def search_topics(self, query: str, **params: Any) -> Iterator[dict[str, Any]]:
+        yield from search(self._r, "topics", query, **params)
+
+    def search_count(self, kind: str, query: str) -> int:
+        """How many results a query has. ``kind``: repositories, code, issues, users, commits, topics."""
+        return search_count(self._r, kind, query)
 
     # --- escape hatches --------------------------------------------------
     def request(self, method: str, path: str, **kwargs: Any) -> Any:
