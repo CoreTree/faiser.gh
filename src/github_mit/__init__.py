@@ -12,6 +12,7 @@ from .errors import (
     RateLimited,
     ValidationFailed,
 )
+from .comments import IssueComment, IssueEvent
 from .labels import Label, Milestone
 from .contents import Content
 from .models import Issue, Repository, User
@@ -29,6 +30,8 @@ __all__ = [
     "User",
     "Repository",
     "Issue",
+    "IssueComment",
+    "IssueEvent",
     "Label",
     "Milestone",
     "Release",

@@ -82,7 +82,7 @@ All models subclass `Resource`:
 | --- | --- |
 | `user` | Author, as `User`. |
 | `is_pull_request` | `True` if this item is a pull request. |
-| `comment(body)` | Posts a comment and returns it as a `dict`. |
+| `comment(body)` | Posts a comment and returns it as an `IssueComment`. |
 | `edit(**fields)` | `PATCH`es the issue, updates `.raw` in place and returns `self`. |
 
 ## `RateLimit`
