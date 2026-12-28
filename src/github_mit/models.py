@@ -11,6 +11,7 @@ from typing import TYPE_CHECKING, Any, Iterator
 
 if TYPE_CHECKING:
     from ._http import Requester
+    from .checks import CheckRun, CheckSuite, CombinedStatus
     from .activity import Event, Notification
     from .repo_admin import DeployKey, Hook
     from .actions import Actions
@@ -115,6 +116,66 @@ class Repository(Resource):
             payload["body"] = body
         return Issue(self._r, self._r.json("POST", f"/repos/{self.full_name}/issues", json=payload))
 
+    # --- checks and statuses ----------------------------------------------------
+    def check_runs(self, ref: str, **params: Any) -> Iterator[CheckRun]:
+        """Check runs for a SHA, branch or tag. ``params``: ``check_name``, ``status``, ``filter`` (latest/all), ``app_id``."""
+        from .checks import CheckRun
+
+        url = f"/repos/{self.full_name}/commits/{ref}/check-runs"
+        for item in self._r.paginate(url, params=params, item_key="check_runs"):
+            yield CheckRun(self._r, item)
+
+    def check_run(self, check_run_id: int) -> CheckRun:
+        from .checks import CheckRun
+
+        return CheckRun(self._r, self._r.json("GET", f"/repos/{self.full_name}/check-runs/{check_run_id}"))
+
+    def create_check_run(self, name: str, head_sha: str, **fields: Any) -> CheckRun:
+        """GitHub App only. ``fields``: ``status``, ``conclusion``, ``details_url``, ``external_id``, ``output``…"""
+        from .checks import CheckRun
+
+        payload = {"name": name, "head_sha": head_sha, **fields}
+        return CheckRun(self._r, self._r.json("POST", f"/repos/{self.full_name}/check-runs", json=payload))
+
+    def check_suites(self, ref: str, **params: Any) -> Iterator[CheckSuite]:
+        """``params``: ``app_id``, ``check_name``."""
+        from .checks import CheckSuite
+
+        url = f"/repos/{self.full_name}/commits/{ref}/check-suites"
+        for item in self._r.paginate(url, params=params, item_key="check_suites"):
+            yield CheckSuite(self._r, item)
+
+    def check_suite(self, check_suite_id: int) -> CheckSuite:
+        from .checks import CheckSuite
+
+        return CheckSuite(self._r, self._r.json("GET", f"/repos/{self.full_name}/check-suites/{check_suite_id}"))
+
+    def statuses(self, ref: str) -> Iterator[dict[str, Any]]:
+        """Every status posted for ``ref``, newest first."""
+        yield from self._r.paginate(f"/repos/{self.full_name}/commits/{ref}/statuses")
+
+    def combined_status(self, ref: str) -> CombinedStatus:
+        """The latest status per context, rolled up into one ``state``."""
+        from .checks import CombinedStatus
+
+        return CombinedStatus(self._r, self._r.json("GET", f"/repos/{self.full_name}/commits/{ref}/status"))
+
+    def create_status(
+        self,
+        sha: str,
+        state: str,
+        context: str = "default",
+        description: str | None = None,
+        target_url: str | None = None,
+    ) -> dict[str, Any]:
+        """``state``: error, failure, pending, success."""
+        payload: dict[str, Any] = {"state": state, "context": context}
+        if description is not None:
+            payload["description"] = description
+        if target_url is not None:
+            payload["target_url"] = target_url
+        return self._r.json("POST", f"/repos/{self.full_name}/statuses/{sha}", json=payload)
+    
     # --- activity ---------------------------------------------------------------
     def stargazers(self) -> Iterator[User]:
         """Since July 2026 only admins and collaborators may list stargazers (others get 404/403

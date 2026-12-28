@@ -3,6 +3,7 @@
 from .activity import Event, Notification
 from .actions import Actions, Artifact, Workflow, WorkflowJob, WorkflowRun
 from .auth import AppInstallation, NoAuth, Token
+from .checks import CheckRun, CheckSuite, CombinedStatus
 from .client import GitHub
 from .errors import (
     APIError,
@@ -35,6 +36,9 @@ __all__ = [
     "User",
     "Repository",
     "Issue",
+    "CheckRun",
+    "CheckSuite",
+    "CombinedStatus",
     "Event",
     "Notification",
     "Hook",
