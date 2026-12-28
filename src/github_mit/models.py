@@ -11,6 +11,7 @@ from typing import TYPE_CHECKING, Any, Iterator
 
 if TYPE_CHECKING:
     from ._http import Requester
+    from .pulls import PullRequest, ReviewComment
 
 
 class Resource:
@@ -71,6 +72,37 @@ class Repository(Resource):
             payload["body"] = body
         return Issue(self._r, self._r.json("POST", f"/repos/{self.full_name}/issues", json=payload))
 
+    # --- pull requests ------------------------------------------------------
+    def pulls(self, state: str = "open", **params: Any) -> Iterator[PullRequest]:
+        """``params``: ``head`` (``"user:branch"``), ``base``, ``sort``, ``direction``."""
+        from .pulls import PullRequest
+
+        for item in self._r.paginate(f"/repos/{self.full_name}/pulls", params={"state": state, **params}):
+            yield PullRequest(self._r, item)
+
+    def pull(self, number: int) -> PullRequest:
+        from .pulls import PullRequest
+
+        return PullRequest(self._r, self._r.json("GET", f"/repos/{self.full_name}/pulls/{number}"))
+
+    def create_pull(
+        self, title: str, head: str, base: str, body: str | None = None, *, draft: bool = False, **fields: Any
+    ) -> PullRequest:
+        """``head`` is a branch name, or ``"owner:branch"`` for a fork."""
+        from .pulls import PullRequest
+
+        payload = {"title": title, "head": head, "base": base, "draft": draft, **fields}
+        if body is not None:
+            payload["body"] = body
+        return PullRequest(self._r, self._r.json("POST", f"/repos/{self.full_name}/pulls", json=payload))
+
+    def review_comments(self, **params: Any) -> Iterator[ReviewComment]:
+        """Diff comments on every pull request in the repository."""
+        from .pulls import ReviewComment
+
+        for item in self._r.paginate(f"/repos/{self.full_name}/pulls/comments", params=params):
+            yield ReviewComment(self._r, item)
+
 
 class Issue(Resource):
     number: int
@@ -83,6 +115,12 @@ class Issue(Resource):
     @property
     def is_pull_request(self) -> bool:
         return "pull_request" in self.raw
+
+    def as_pull_request(self) -> PullRequest:
+        """Fetch the pull request behind an issue whose :attr:`is_pull_request` is true."""
+        from .pulls import PullRequest
+
+        return PullRequest(self._r, self._r.json("GET", self.raw["pull_request"]["url"]))
 
     @property
     def user(self) -> User:
