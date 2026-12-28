@@ -11,6 +11,8 @@ from typing import TYPE_CHECKING, Any, Iterator
 
 if TYPE_CHECKING:
     from ._http import Requester
+    from .deployments import Deployment, Environment, Pages
+    from .security import Security
     from .gists import Gist
     from .git import Git
     from .reactions import Reactions
@@ -105,6 +107,19 @@ class Repository(Resource):
         return User(self._r, self.raw["owner"])
 
     @property
+    def pages(self) -> Pages:
+        """GitHub Pages settings and builds."""
+        from .deployments import Pages
+
+        return Pages(self._r, self.full_name)
+
+    @property
+    def security(self) -> Security:
+        """Code-scanning, Dependabot and secret-scanning alerts; security settings; advisories."""
+        from .security import Security
+
+        return Security(self._r, self.full_name)
+    
     def git(self) -> Git:
         """The low-level Git database: refs, blobs, trees, commits, tags."""
         from .git import Git
@@ -131,6 +146,49 @@ class Repository(Resource):
             payload["body"] = body
         return Issue(self._r, self._r.json("POST", f"/repos/{self.full_name}/issues", json=payload))
 
+    # --- deployments and environments ------------------------------------------
+    def deployments(self, **params: Any) -> Iterator[Deployment]:
+        """``params``: ``sha``, ``ref``, ``task``, ``environment``."""
+        from .deployments import Deployment
+
+        for item in self._r.paginate(f"/repos/{self.full_name}/deployments", params=params):
+            yield Deployment(self._r, item)
+
+    def deployment(self, deployment_id: int) -> Deployment:
+        from .deployments import Deployment
+
+        return Deployment(self._r, self._r.json("GET", f"/repos/{self.full_name}/deployments/{deployment_id}"))
+
+    def create_deployment(self, ref: str, environment: str = "production", **fields: Any) -> Deployment:
+        """``fields``: ``task``, ``auto_merge``, ``required_contexts``, ``payload``, ``description``,
+        ``transient_environment``, ``production_environment``."""
+        from .deployments import Deployment
+
+        payload = {"ref": ref, "environment": environment, **fields}
+        return Deployment(self._r, self._r.json("POST", f"/repos/{self.full_name}/deployments", json=payload))
+
+    def environments(self) -> Iterator[Environment]:
+        from .deployments import Environment
+
+        for item in self._r.paginate(f"/repos/{self.full_name}/environments", item_key="environments"):
+            yield Environment(self._r, item)
+
+    def environment(self, name: str) -> Environment:
+        from .deployments import Environment
+
+        return Environment(self._r, self._r.json("GET", f"/repos/{self.full_name}/environments/{name}"))
+
+    def set_environment(self, name: str, **fields: Any) -> Environment:
+        """Create or update. ``fields``: ``wait_timer``, ``reviewers``, ``prevent_self_review``,
+        ``deployment_branch_policy``."""
+        from .deployments import Environment
+
+        data = self._r.json("PUT", f"/repos/{self.full_name}/environments/{name}", json=fields)
+        return Environment(self._r, data)
+
+    def delete_environment(self, name: str) -> None:
+        self._r.request("DELETE", f"/repos/{self.full_name}/environments/{name}")
+    
     # --- checks and statuses ----------------------------------------------------
     def check_runs(self, ref: str, **params: Any) -> Iterator[CheckRun]:
         """Check runs for a SHA, branch or tag. ``params``: ``check_name``, ``status``, ``filter`` (latest/all), ``app_id``."""

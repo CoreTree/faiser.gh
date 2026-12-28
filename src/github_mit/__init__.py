@@ -5,6 +5,7 @@ from .actions import Actions, Artifact, Workflow, WorkflowJob, WorkflowRun
 from .auth import AppInstallation, NoAuth, Token
 from .checks import CheckRun, CheckSuite, CombinedStatus
 from .client import GitHub
+from .deployments import Deployment, Environment, Pages
 from .errors import (
     APIError,
     AuthError,
@@ -18,6 +19,8 @@ from .errors import (
 from .gists import Gist
 from .git import Git
 from .models import Issue, Repository, User
+from .packages import Package, PackageVersion
+from .security import Alert, Security
 from .reactions import Reactions
 from .comments import IssueComment, IssueEvent
 from .labels import Label, Milestone
@@ -40,6 +43,13 @@ __all__ = [
     "User",
     "Repository",
     "Issue",
+    "Deployment",
+    "Environment",
+    "Pages",
+    "Package",
+    "PackageVersion",
+    "Security",
+    "Alert",
     "Gist",
     "Git",
     "Reactions",
