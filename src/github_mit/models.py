@@ -11,6 +11,7 @@ from typing import TYPE_CHECKING, Any, Iterator
 
 if TYPE_CHECKING:
     from ._http import Requester
+    from .activity import Event, Notification
     from .repo_admin import DeployKey, Hook
     from .actions import Actions
     from .orgs import Organization
@@ -53,6 +54,26 @@ class User(Resource):
         for item in self._r.paginate(f"/users/{self.login}/repos", params=params):
             yield Repository(self._r, item)
 
+    def starred(self, **params: Any) -> Iterator[Repository]:
+        """``params``: ``sort`` (created/updated), ``direction``."""
+        for item in self._r.paginate(f"/users/{self.login}/starred", params=params):
+            yield Repository(self._r, item)
+
+    def events(self, public_only: bool = False) -> Iterator[Event]:
+        """What the user did. Your own private events show only when authenticated as you."""
+        from .activity import Event
+
+        path = f"/users/{self.login}/events" + ("/public" if public_only else "")
+        for item in self._r.paginate(path, params={"per_page": 100}):
+            yield Event(self._r, item)
+
+    def received_events(self) -> Iterator[Event]:
+        """The user's feed: activity of people and repos they follow or watch."""
+        from .activity import Event
+
+        for item in self._r.paginate(f"/users/{self.login}/received_events"):
+            yield Event(self._r, item)
+    
     def orgs(self) -> Iterator[Organization]:
         """The user's *public* organization memberships."""
         from .orgs import Organization
@@ -94,6 +115,51 @@ class Repository(Resource):
             payload["body"] = body
         return Issue(self._r, self._r.json("POST", f"/repos/{self.full_name}/issues", json=payload))
 
+    # --- activity ---------------------------------------------------------------
+    def stargazers(self) -> Iterator[User]:
+        """Since July 2026 only admins and collaborators may list stargazers (others get 404/403
+        or an empty list). Anyone can read :meth:`stargazer_count`."""
+        for item in self._r.paginate(f"/repos/{self.full_name}/stargazers"):
+            yield User(self._r, item)
+
+    def stargazer_count(self) -> int:
+        return self._r.json("GET", f"/repos/{self.full_name}/stargazers/count")["count"]
+
+    def watchers(self) -> Iterator[User]:
+        """Users watching the repository. Admins and collaborators only, since July 2026."""
+        for item in self._r.paginate(f"/repos/{self.full_name}/subscribers"):
+            yield User(self._r, item)
+
+    def subscription(self) -> dict[str, Any] | None:
+        """Your watch settings (``subscribed``, ``ignored``), or None if you aren't watching."""
+        from .errors import NotFound
+
+        try:
+            return self._r.json("GET", f"/repos/{self.full_name}/subscription")
+        except NotFound:
+            return None
+
+    def watch(self, ignored: bool = False) -> dict[str, Any]:
+        """Watch all activity, or with ``ignored=True`` ignore the repository entirely."""
+        payload = {"subscribed": not ignored, "ignored": ignored}
+        return self._r.json("PUT", f"/repos/{self.full_name}/subscription", json=payload)
+
+    def unwatch(self) -> None:
+        self._r.request("DELETE", f"/repos/{self.full_name}/subscription")
+
+    def events(self) -> Iterator[Event]:
+        from .activity import Event
+
+        for item in self._r.paginate(f"/repos/{self.full_name}/events"):
+            yield Event(self._r, item)
+
+    def notifications(self, all: bool = False, **params: Any) -> Iterator[Notification]:
+        """Your notifications for this repository. ``params``: ``participating``, ``since``, ``before``."""
+        from .activity import Notification
+
+        params = {"all": str(all).lower(), **{k: str(v).lower() if isinstance(v, bool) else v for k, v in params.items()}}
+        for item in self._r.paginate(f"/repos/{self.full_name}/notifications", params=params):
+            yield Notification(self._r, item)
     # --- administration -----------------------------------------------------
     @property
     def _path(self) -> str:

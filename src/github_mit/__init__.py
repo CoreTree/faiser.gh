@@ -1,5 +1,6 @@
 """github_mit: an MIT-licensed client for the GitHub REST API."""
 
+from .activity import Event, Notification
 from .actions import Actions, Artifact, Workflow, WorkflowJob, WorkflowRun
 from .auth import AppInstallation, NoAuth, Token
 from .client import GitHub
@@ -34,6 +35,8 @@ __all__ = [
     "User",
     "Repository",
     "Issue",
+    "Event",
+    "Notification",
     "Hook",
     "DeployKey",
     "CodeResult",
