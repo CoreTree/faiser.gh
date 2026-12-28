@@ -11,6 +11,7 @@ from typing import TYPE_CHECKING, Any, Iterator
 
 if TYPE_CHECKING:
     from ._http import Requester
+    from .refs import Branch, Commit, Comparison, Tag
     from .contents import Content
     from .pulls import PullRequest, ReviewComment
 
@@ -73,6 +74,47 @@ class Repository(Resource):
             payload["body"] = body
         return Issue(self._r, self._r.json("POST", f"/repos/{self.full_name}/issues", json=payload))
 
+    # --- commits, branches, tags ------------------------------------------------
+    def commits(self, **params: Any) -> Iterator[Commit]:
+        """``params``: ``sha`` (branch or SHA to start from), ``path``, ``author``, ``since``, ``until``."""
+        from .refs import Commit
+
+        for item in self._r.paginate(f"/repos/{self.full_name}/commits", params=params):
+            yield Commit(self._r, item)
+
+    def commit(self, ref: str) -> Commit:
+        from .refs import Commit
+
+        return Commit(self._r, self._r.json("GET", f"/repos/{self.full_name}/commits/{ref}"))
+
+    def compare(self, base: str, head: str) -> Comparison:
+        """``head`` may be ``"user:branch"`` to compare across forks."""
+        from .refs import Comparison
+
+        return Comparison(self._r, self._r.json("GET", f"/repos/{self.full_name}/compare/{base}...{head}"))
+
+    def branches(self, protected: bool | None = None) -> Iterator[Branch]:
+        from .refs import Branch
+
+        params = {"protected": str(protected).lower()} if protected is not None else None
+        for item in self._r.paginate(f"/repos/{self.full_name}/branches", params=params):
+            yield Branch(self._r, item, self.full_name)
+
+    def branch(self, name: str) -> Branch:
+        from .refs import Branch
+
+        return Branch(self._r, self._r.json("GET", f"/repos/{self.full_name}/branches/{name}"), self.full_name)
+
+    def merge(self, base: str, head: str, commit_message: str | None = None) -> dict[str, Any] | None:
+        """Merge ``head`` into branch ``base``. Returns the merge commit, or None if already merged."""
+        payload = {"base": base, "head": head, **({"commit_message": commit_message} if commit_message else {})}
+        return self._r.json("POST", f"/repos/{self.full_name}/merges", json=payload)
+
+    def tags(self) -> Iterator[Tag]:
+        from .refs import Tag
+
+        for item in self._r.paginate(f"/repos/{self.full_name}/tags"):
+            yield Tag(self._r, item)
     # --- contents -------------------------------------------------------------
     def contents(self, path: str = "", ref: str | None = None) -> Content | list[Content]:
         """A file (a :class:`Content`) or a directory (a list of them). ``ref``: branch, tag or SHA."""

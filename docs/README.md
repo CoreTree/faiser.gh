@@ -7,6 +7,7 @@
 | [Getting started](getting-started.md) | Install, first request, the shape of the library |
 | [Authentication](authentication.md) | Tokens, the `gh` CLI, GitHub Apps, anonymous access, Enterprise Server |
 | [Working with resources](resources.md) | Users, repositories, issues, search, and how model objects behave |
+| [Commits, branches and tags](commits-branches-tags.md) | History, comparing refs, branch protection, merging |
 | [Repository contents](contents.md) | Reading, writing and deleting files; README; archives |
 | [Pull requests](pull-requests.md) | PRs, merging, reviews, review comments |
 | [Any endpoint: `request` and `paginate`](raw-requests.md) | Calling endpoints the library doesn't wrap yet |
