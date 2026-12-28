@@ -7,6 +7,7 @@ import requests
 from ._http import DEFAULT_API_VERSION, DEFAULT_BASE_URL, RateLimit, Requester
 from .auth import Auth
 from .models import Repository, User
+from .orgs import Organization
 
 
 class GitHub:
@@ -41,6 +42,21 @@ class GitHub:
     def repo(self, full_name: str) -> Repository:
         """``full_name`` is ``"owner/name"``."""
         return Repository(self._r, self._r.json("GET", f"/repos/{full_name}"))
+
+    def org(self, login: str) -> Organization:
+        return Organization(self._r, self._r.json("GET", f"/orgs/{login}"))
+
+    def orgs(self) -> Iterator[Organization]:
+        """Organizations the authenticated user belongs to (``read:org`` scope for private memberships)."""
+        for item in self._r.paginate("/user/orgs"):
+            yield Organization(self._r, item)
+
+    def my_teams(self) -> Iterator[Any]:
+        """Teams the authenticated user belongs to, across organizations."""
+        from .orgs import Team
+
+        for item in self._r.paginate("/user/teams"):
+            yield Team(self._r, item)
 
     def search_repos(self, query: str, **params: Any) -> Iterator[Repository]:
         for item in self._r.paginate("/search/repositories", params={"q": query, **params}, item_key="items"):

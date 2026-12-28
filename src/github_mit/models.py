@@ -11,6 +11,7 @@ from typing import TYPE_CHECKING, Any, Iterator
 
 if TYPE_CHECKING:
     from ._http import Requester
+    from .orgs import Organization
     from .comments import IssueComment, IssueEvent
     from .labels import Label, Milestone
     from .releases import Release
@@ -49,6 +50,13 @@ class User(Resource):
     def repos(self, **params: Any) -> Iterator[Repository]:
         for item in self._r.paginate(f"/users/{self.login}/repos", params=params):
             yield Repository(self._r, item)
+
+    def orgs(self) -> Iterator[Organization]:
+        """The user's *public* organization memberships."""
+        from .orgs import Organization
+
+        for item in self._r.paginate(f"/users/{self.login}/orgs"):
+            yield Organization(self._r, item)
 
 
 class Repository(Resource):
