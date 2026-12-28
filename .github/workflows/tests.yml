@@ -16,7 +16,21 @@ concurrency:
 jobs:
   test:
     name: ${{ matrix.os }} / Python ${{ matrix.python-version }}
-    runs-on: ${{ matrix.os }}
+    # macOS jobs may optionally run on a self-hosted runner. Set the repository
+    # variable MACOS_RUNNER to a label (e.g. `my-mac`) or a JSON array of labels
+    # (e.g. `["self-hosted", "macOS", "ARM64"]`). Unset, they use GitHub's
+    # macos-latest. Pull requests from forks always use GitHub-hosted runners, so
+    # outside code never runs on your machine.
+    runs-on: >-
+      ${{
+        (matrix.os != 'macos-latest'
+          || vars.MACOS_RUNNER == ''
+          || (github.event_name == 'pull_request'
+              && github.event.pull_request.head.repo.full_name != github.repository))
+          && matrix.os
+        || (startsWith(vars.MACOS_RUNNER, '[') && fromJSON(vars.MACOS_RUNNER))
+        || vars.MACOS_RUNNER
+      }}
     strategy:
       fail-fast: false
       matrix:
@@ -32,6 +46,8 @@ jobs:
           python-version: ${{ matrix.python-version }}
           # 3.15 is still a pre-release; let setup-python install alpha/beta builds.
           allow-prereleases: true
+          # On a self-hosted runner, setup-python installs into the runner's tool
+          # cache (RUNNER_TOOL_CACHE), which the runner user must be able to write.
           cache: pip
           cache-dependency-path: pyproject.toml
 
