@@ -12,6 +12,7 @@ from .errors import (
     RateLimited,
     ValidationFailed,
 )
+from .contents import Content
 from .models import Issue, Repository, User
 from .pulls import PullRequest, PullReview, ReviewComment
 
@@ -25,6 +26,7 @@ __all__ = [
     "User",
     "Repository",
     "Issue",
+    "Content",
     "PullRequest",
     "PullReview",
     "ReviewComment",
