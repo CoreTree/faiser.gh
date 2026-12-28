@@ -7,6 +7,7 @@
 | [Getting started](getting-started.md) | Install, first request, the shape of the library |
 | [Authentication](authentication.md) | Tokens, the `gh` CLI, GitHub Apps, anonymous access, Enterprise Server |
 | [Working with resources](resources.md) | Users, repositories, issues, search, and how model objects behave |
+| [Labels and milestones](labels-milestones.md) | Managing labels and milestones, labelling issues |
 | [Releases](releases.md) | Releases, release notes, uploading and downloading assets |
 | [Commits, branches and tags](commits-branches-tags.md) | History, comparing refs, branch protection, merging |
 | [Repository contents](contents.md) | Reading, writing and deleting files; README; archives |

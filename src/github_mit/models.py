@@ -11,6 +11,7 @@ from typing import TYPE_CHECKING, Any, Iterator
 
 if TYPE_CHECKING:
     from ._http import Requester
+    from .labels import Label, Milestone
     from .releases import Release
     from .refs import Branch, Commit, Comparison, Tag
     from .contents import Content
@@ -75,6 +76,44 @@ class Repository(Resource):
             payload["body"] = body
         return Issue(self._r, self._r.json("POST", f"/repos/{self.full_name}/issues", json=payload))
 
+    # --- labels and milestones -------------------------------------------------
+    def labels(self) -> Iterator[Label]:
+        from .labels import Label
+
+        for item in self._r.paginate(f"/repos/{self.full_name}/labels"):
+            yield Label(self._r, item)
+
+    def label(self, name: str) -> Label:
+        from .labels import Label, label_path
+
+        return Label(self._r, self._r.json("GET", f"/repos/{self.full_name}/labels/{label_path(name)}"))
+
+    def create_label(self, name: str, color: str = "ededed", description: str | None = None) -> Label:
+        """``color`` is a hex code without ``#``."""
+        from .labels import Label
+
+        payload = {"name": name, "color": color.lstrip("#"), **({"description": description} if description else {})}
+        return Label(self._r, self._r.json("POST", f"/repos/{self.full_name}/labels", json=payload))
+
+    def milestones(self, state: str = "open", **params: Any) -> Iterator[Milestone]:
+        """``params``: ``sort`` (due_on/completeness), ``direction``."""
+        from .labels import Milestone
+
+        for item in self._r.paginate(f"/repos/{self.full_name}/milestones", params={"state": state, **params}):
+            yield Milestone(self._r, item)
+
+    def milestone(self, number: int) -> Milestone:
+        from .labels import Milestone
+
+        return Milestone(self._r, self._r.json("GET", f"/repos/{self.full_name}/milestones/{number}"))
+
+    def create_milestone(self, title: str, **fields: Any) -> Milestone:
+        """``fields``: ``state``, ``description``, ``due_on`` (ISO 8601)."""
+        from .labels import Milestone
+
+        return Milestone(
+            self._r, self._r.json("POST", f"/repos/{self.full_name}/milestones", json={"title": title, **fields})
+        )
     # --- releases -------------------------------------------------------------
     def releases(self) -> Iterator[Release]:
         """Newest first. Drafts are included only for users with push access."""
@@ -289,3 +328,38 @@ class Issue(Resource):
     def edit(self, **fields: Any) -> Issue:
         self.raw = self._r.json("PATCH", self.raw["url"], json=fields)
         return self
+
+    # --- labels -----------------------------------------------------------------
+    def labels(self) -> list[Label]:
+        """The issue's labels as fetched (no request)."""
+        from .labels import Label
+
+        return [Label(self._r, item) for item in self.raw.get("labels", [])]
+
+    def add_labels(self, *names: str) -> list[Label]:
+        from .labels import Label
+
+        data = self._r.json("POST", f"{self.raw['url']}/labels", json={"labels": list(names)})
+        self.raw["labels"] = data
+        return [Label(self._r, item) for item in data]
+
+    def set_labels(self, *names: str) -> list[Label]:
+        """Replace all labels (no names clears them)."""
+        from .labels import Label
+
+        data = self._r.json("PUT", f"{self.raw['url']}/labels", json={"labels": list(names)})
+        self.raw["labels"] = data
+        return [Label(self._r, item) for item in data]
+
+    def remove_label(self, name: str) -> list[Label]:
+        from .labels import Label, label_path
+
+        data = self._r.json("DELETE", f"{self.raw['url']}/labels/{label_path(name)}")
+        self.raw["labels"] = data
+        return [Label(self._r, item) for item in data]
+
+    @property
+    def milestone(self) -> Milestone | None:
+        from .labels import Milestone
+
+        return Milestone(self._r, self.raw["milestone"]) if self.raw.get("milestone") else None
