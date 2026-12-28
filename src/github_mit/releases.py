@@ -9,6 +9,11 @@ from typing import Any, Iterator
 
 from .models import Resource, User
 
+# Python's built-in type table only: the global `mimetypes` functions also read the
+# Windows registry and /etc/mime.types, so the same file would otherwise upload with
+# a different Content-Type depending on the machine (e.g. .zip on Windows).
+_MIME = mimetypes.MimeTypes()
+
 
 class Release(Resource):
     id: int
@@ -43,7 +48,7 @@ class Release(Resource):
     ) -> ReleaseAsset:
         """Upload bytes as an asset. ``content_type`` is guessed from ``name`` when omitted."""
         url = re.sub(r"\{.*\}$", "", self.raw["upload_url"])
-        ctype = content_type or mimetypes.guess_type(name)[0] or "application/octet-stream"
+        ctype = content_type or _MIME.guess_type(name)[0] or "application/octet-stream"
         params = {"name": name, **({"label": label} if label else {})}
         resp = self._r.request("POST", url, params=params, data=data, headers={"Content-Type": ctype})
         return ReleaseAsset(self._r, resp.json())
