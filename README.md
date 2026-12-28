@@ -10,7 +10,13 @@ This is a custom implementation of a GitHub library written with an MIT License 
 
 **Full documentation: [docs/](docs/README.md)**
 
-## Install
+## Install from pip
+
+```sh
+pip install faiser-gh
+```
+
+## Install from clone
 
 ```sh
 pip install -e ".[dev]"     # from a checkout
