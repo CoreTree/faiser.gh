@@ -17,6 +17,7 @@ from .comments import IssueComment, IssueEvent
 from .labels import Label, Milestone
 from .contents import Content
 from .models import Issue, Repository, User
+from .repo_admin import DeployKey, Hook
 from .search import CodeResult, CommitResult
 from .orgs import Organization, Team
 from .releases import Release, ReleaseAsset
@@ -33,6 +34,8 @@ __all__ = [
     "User",
     "Repository",
     "Issue",
+    "Hook",
+    "DeployKey",
     "CodeResult",
     "CommitResult",
     "Actions",
