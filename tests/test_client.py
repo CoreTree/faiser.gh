@@ -18,8 +18,8 @@ class FakeSession(requests.Session):
         self.routes = routes
         self.calls: list[dict[str, Any]] = []
 
-    def request(self, method, url, params=None, json=None, headers=None, timeout=None, **kw):  # type: ignore[override]
-        self.calls.append({"method": method, "url": url, "params": params, "json": json, "headers": headers})
+    def request(self, method, url, params=None, json=None, headers=None, timeout=None, data=None, **kw):  # type: ignore[override]
+        self.calls.append({"method": method, "url": url, "params": params, "json": json, "headers": headers, "data": data})
         status, body, extra = self.routes[(method, url)]
         resp = requests.Response()
         resp.status_code = status
