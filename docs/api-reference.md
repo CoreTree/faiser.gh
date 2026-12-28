@@ -23,7 +23,7 @@ GitHub(auth=None, *, base_url="https://api.github.com", api_version="2026-03-10"
 | `user(login)` | `User` | `GET /users/{login}` |
 | `repo(full_name)` | `Repository` | `GET /repos/{owner}/{name}`; `full_name` is `"owner/name"`. |
 | `search_repos(query, **params)` | iterator of `Repository` | `GET /search/repositories`, all pages. |
-| `request(method, path, *, params=None, json=None, headers=None)` | decoded JSON or `None` | Any endpoint. `path` may be relative or a full URL. |
+| `request(method, path, *, params=None, json=None, data=None, headers=None)` | decoded JSON or `None` | Any endpoint. `path` may be relative or a full URL. |
 | `request_raw(method, path, ...)` | `requests.Response` | Same as `request`, but returns the raw response. |
 | `paginate(path, *, params=None, item_key=None)` | iterator | Every item across pages; `item_key` unwraps object-wrapped lists. |
 | `rate_limit` | `RateLimit` | Rate-limit state from the most recent response. |
@@ -82,7 +82,7 @@ All models subclass `Resource`:
 | --- | --- |
 | `user` | Author, as `User`. |
 | `is_pull_request` | `True` if this item is a pull request. |
-| `comment(body)` | Posts a comment and returns it as a `dict`. |
+| `comment(body)` | Posts a comment and returns it as an `IssueComment`. |
 | `edit(**fields)` | `PATCH`es the issue, updates `.raw` in place and returns `self`. |
 
 ## `RateLimit`

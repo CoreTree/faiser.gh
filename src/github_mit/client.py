@@ -8,7 +8,10 @@ from ._http import DEFAULT_API_VERSION, DEFAULT_BASE_URL, RateLimit, Requester
 from .auth import Auth
 from .activity import Event, Notification
 from .errors import NotFound
+from .models import Issue, Repository, User
+from .search import CodeResult, CommitResult, search, search_count
 from .models import Repository, User
+from .orgs import Organization
 
 
 class GitHub:
@@ -86,10 +89,59 @@ class GitHub:
         """Recent public events across GitHub (delayed by about five minutes)."""
         for item in self._r.paginate("/events"):
             yield Event(self._r, item)
+    
+    def create_repo(self, name: str, **fields: Any) -> Repository:
+        """A repository for the authenticated user. ``fields``: ``private``, ``description``,
+        ``auto_init``, ``gitignore_template``, ``license_template``, ``has_issues``…
+        For an organization use ``POST /orgs/{org}/repos``."""
+        return Repository(self._r, self._r.json("POST", "/user/repos", json={"name": name, **fields}))
+    
+    # --- search ----------------------------------------------------------
+    # ``params`` are ``sort`` and ``order``; ``text_match=True`` adds matched snippets.
+    def org(self, login: str) -> Organization:
+        return Organization(self._r, self._r.json("GET", f"/orgs/{login}"))
+
+    def orgs(self) -> Iterator[Organization]:
+        """Organizations the authenticated user belongs to (``read:org`` scope for private memberships)."""
+        for item in self._r.paginate("/user/orgs"):
+            yield Organization(self._r, item)
+
+    def my_teams(self) -> Iterator[Any]:
+        """Teams the authenticated user belongs to, across organizations."""
+        from .orgs import Team
+
+        for item in self._r.paginate("/user/teams"):
+            yield Team(self._r, item)
 
     def search_repos(self, query: str, **params: Any) -> Iterator[Repository]:
         for item in self._r.paginate("/search/repositories", params={"q": query, **params}, item_key="items"):
             yield Repository(self._r, item)
+
+    def search_code(self, query: str, *, text_match: bool = False, **params: Any) -> Iterator[CodeResult]:
+        """Needs authentication. Query must include a term, e.g. ``"Requester repo:octo/x"``."""
+        for item in search(self._r, "code", query, text_match=text_match, **params):
+            yield CodeResult(self._r, item)
+
+    def search_issues(self, query: str, *, text_match: bool = False, **params: Any) -> Iterator[Issue]:
+        """Issues and pull requests. Include ``is:issue`` or ``is:pr`` in the query."""
+        for item in search(self._r, "issues", query, text_match=text_match, **params):
+            yield Issue(self._r, item)
+
+    def search_users(self, query: str, *, text_match: bool = False, **params: Any) -> Iterator[User]:
+        """Users and organizations (``type:org``)."""
+        for item in search(self._r, "users", query, text_match=text_match, **params):
+            yield User(self._r, item)
+
+    def search_commits(self, query: str, *, text_match: bool = False, **params: Any) -> Iterator[CommitResult]:
+        for item in search(self._r, "commits", query, text_match=text_match, **params):
+            yield CommitResult(self._r, item)
+
+    def search_topics(self, query: str, **params: Any) -> Iterator[dict[str, Any]]:
+        yield from search(self._r, "topics", query, **params)
+
+    def search_count(self, kind: str, query: str) -> int:
+        """How many results a query has. ``kind``: repositories, code, issues, users, commits, topics."""
+        return search_count(self._r, kind, query)
 
     # --- escape hatches --------------------------------------------------
     def request(self, method: str, path: str, **kwargs: Any) -> Any:

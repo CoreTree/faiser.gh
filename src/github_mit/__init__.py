@@ -1,6 +1,7 @@
 """github_mit: an MIT-licensed client for the GitHub REST API."""
 
 from .activity import Event, Notification
+from .actions import Actions, Artifact, Workflow, WorkflowJob, WorkflowRun
 from .auth import AppInstallation, NoAuth, Token
 from .client import GitHub
 from .errors import (
@@ -13,7 +14,16 @@ from .errors import (
     RateLimited,
     ValidationFailed,
 )
+from .comments import IssueComment, IssueEvent
+from .labels import Label, Milestone
+from .contents import Content
 from .models import Issue, Repository, User
+from .repo_admin import DeployKey, Hook
+from .search import CodeResult, CommitResult
+from .orgs import Organization, Team
+from .releases import Release, ReleaseAsset
+from .refs import Branch, Commit, Comparison, Tag
+from .pulls import PullRequest, PullReview, ReviewComment
 
 __version__ = "0.1.0"
 
@@ -27,6 +37,31 @@ __all__ = [
     "Issue",
     "Event",
     "Notification",
+    "Hook",
+    "DeployKey",
+    "CodeResult",
+    "CommitResult",
+    "Actions",
+    "Workflow",
+    "WorkflowRun",
+    "WorkflowJob",
+    "Artifact",
+    "Organization",
+    "Team",
+    "IssueComment",
+    "IssueEvent",
+    "Label",
+    "Milestone",
+    "Release",
+    "ReleaseAsset",
+    "Commit",
+    "Comparison",
+    "Branch",
+    "Tag",
+    "Content",
+    "PullRequest",
+    "PullReview",
+    "ReviewComment",
     "GitHubError",
     "AuthError",
     "APIError",
