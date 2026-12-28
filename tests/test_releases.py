@@ -1,7 +1,7 @@
 from test_client import API, make
 
-from github_mit import Repository
-from github_mit.releases import Release
+from faiser_gh import Repository
+from faiser_gh.releases import Release
 
 R = f"{API}/repos/o/r"
 REL = {"id": 1, "tag_name": "v1", "url": f"{R}/releases/1",
@@ -32,7 +32,7 @@ def test_upload_asset_sends_raw_bytes():
 
 
 def test_download_asset_asks_for_octet_stream():
-    from github_mit.releases import ReleaseAsset
+    from faiser_gh.releases import ReleaseAsset
     gh, s = make({("GET", f"{R}/releases/assets/7"): (200, "bin", {})})
     ReleaseAsset(gh.requester, {"id": 7, "url": f"{R}/releases/assets/7"}).download()
     assert s.calls[0]["headers"]["Accept"] == "application/octet-stream"

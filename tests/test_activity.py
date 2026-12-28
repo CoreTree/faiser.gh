@@ -1,6 +1,6 @@
 from test_client import API, make
 
-from github_mit import Notification, Repository
+from faiser_gh import Notification, Repository
 
 
 def test_star_and_has_starred():

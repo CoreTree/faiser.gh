@@ -1,6 +1,6 @@
 from test_client import API, make
 
-from github_mit import Repository
+from faiser_gh import Repository
 
 
 def test_rate_limit_status_and_gitignore():

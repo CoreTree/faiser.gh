@@ -1,6 +1,6 @@
 from test_client import API, make
 
-from github_mit import Issue, IssueComment, IssueEvent
+from faiser_gh import Issue, IssueComment, IssueEvent
 
 I = f"{API}/repos/o/r/issues/3"
 

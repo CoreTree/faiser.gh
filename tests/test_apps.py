@@ -4,8 +4,8 @@ from cryptography.hazmat.primitives import serialization
 from cryptography.hazmat.primitives.asymmetric import rsa
 from test_client import API, FakeSession
 
-from github_mit import App, GitHub
-from github_mit.auth import AuthError, device_flow
+from faiser_gh import App, GitHub
+from faiser_gh.auth import AuthError, device_flow
 
 
 @pytest.fixture(scope="module")

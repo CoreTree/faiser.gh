@@ -16,14 +16,14 @@ python -m venv .venv
 .venv/bin/pip install -e ".[dev]"
 ```
 
-The distribution is named `github-py-mit`; the import name is `github_mit`.
+The distribution is named `faiser-gh`; the import name is `faiser_gh`.
 
 ## Your first request
 
 You don't need credentials for public data:
 
 ```python
-from github_mit import GitHub
+from faiser_gh import GitHub
 
 gh = GitHub()
 repo = gh.repo("python/cpython")
@@ -35,7 +35,7 @@ Anonymous clients get only 60 requests per hour. For real work, authenticate (se
 [Authentication](authentication.md)):
 
 ```python
-from github_mit import GitHub, Token
+from faiser_gh import GitHub, Token
 
 gh = GitHub(Token.from_env())   # reads GH_TOKEN, then GITHUB_TOKEN
 me = gh.me()

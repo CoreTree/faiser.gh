@@ -22,7 +22,7 @@ def test_team_membership_and_repo_access():
         ("PUT", f"{O}/teams/core/memberships/bob"): (200, {"state": "active", "role": "maintainer"}, {}),
         ("PUT", f"{O}/teams/core/repos/acme/a"): (204, None, {}),
     })
-    from github_mit import Organization
+    from faiser_gh import Organization
     team = Organization(gh.requester, {"login": "acme"}).team("core")
     assert repr(team) == "Team(acme/core)"
     assert team.add_member("bob", "maintainer")["role"] == "maintainer"
@@ -32,6 +32,6 @@ def test_team_membership_and_repo_access():
 
 def test_team_org_inferred_from_payload():
     gh, _ = make({})
-    from github_mit import Team
+    from faiser_gh import Team
     t = Team(gh.requester, {"slug": "x", "organization": {"login": "acme"}})
     assert t._path == "/orgs/acme/teams/x"

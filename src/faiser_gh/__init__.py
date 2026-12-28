@@ -1,4 +1,4 @@
-"""github_mit: an MIT-licensed client for the GitHub REST API."""
+"""faiser_gh: an MIT-licensed client for the GitHub REST API."""
 
 from .apps import Installation
 from .auth import App, AppInstallation, DeviceCode, NoAuth, Token, device_flow

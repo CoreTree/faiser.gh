@@ -1,6 +1,6 @@
 from test_client import API, make
 
-from github_mit import CodeResult, Issue
+from faiser_gh import CodeResult, Issue
 
 
 def test_search_issues_and_text_match_header():

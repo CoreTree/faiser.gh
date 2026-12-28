@@ -8,8 +8,8 @@ from typing import Any
 import pytest
 import requests
 
-from github_mit import GitHub, NotFound, RateLimited, Token
-from github_mit.errors import AuthError
+from faiser_gh import GitHub, NotFound, RateLimited, Token
+from faiser_gh.errors import AuthError
 
 
 class FakeSession(requests.Session):
@@ -117,7 +117,7 @@ def test_secondary_rate_limit_retry_after():
     gh, _ = make({("POST", f"{API}/repos/o/r/issues"): (
         403, {"message": "You have exceeded a secondary rate limit."}, {"retry-after": "60"},
     )})
-    from github_mit import Repository
+    from faiser_gh import Repository
     repo = Repository(gh.requester, {"full_name": "o/r"})
     with pytest.raises(RateLimited) as ei:
         repo.create_issue("x")

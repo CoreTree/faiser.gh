@@ -1,4 +1,4 @@
-"""Exceptions raised by github_mit."""
+"""Exceptions raised by faiser_gh."""
 
 from __future__ import annotations
 

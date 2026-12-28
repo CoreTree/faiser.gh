@@ -1,6 +1,6 @@
-# github_mit documentation
+# faiser.gh documentation
 
-`github_mit` is an MIT-licensed Python client for the [GitHub REST API](https://docs.github.com/en/rest).
+`faiser_gh` is an MIT-licensed Python client for the [GitHub REST API](https://docs.github.com/en/rest).
 
 | Guide | What it covers |
 | --- | --- |
@@ -28,7 +28,7 @@
 ## Thirty-second tour
 
 ```python
-from github_mit import GitHub, Token
+from faiser_gh import GitHub, Token
 
 with GitHub(Token.from_env()) as gh:
     repo = gh.repo("python/cpython")

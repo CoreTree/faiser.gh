@@ -32,7 +32,7 @@ Every `APIError` has:
 Either can be `None`.
 
 ```python
-from github_mit import NotFound, ValidationFailed, APIError
+from faiser_gh import NotFound, ValidationFailed, APIError
 
 try:
     repo = gh.repo("someone/private-thing")
@@ -83,7 +83,7 @@ The library doesn't sleep or retry for you. Here is a simple pattern:
 
 ```python
 import time
-from github_mit import RateLimited
+from faiser_gh import RateLimited
 
 def with_backoff(fn, *args, **kwargs):
     while True:

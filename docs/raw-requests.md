@@ -61,7 +61,7 @@ Errors are still raised as typed exceptions.
 ## Wrapping results in models
 
 ```python
-from github_mit import Repository
+from faiser_gh import Repository
 
 data = gh.request("POST", "/user/repos", json={"name": "scratch", "private": True})
 repo = Repository(gh.requester, data)

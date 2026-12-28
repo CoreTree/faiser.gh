@@ -1,6 +1,6 @@
 from test_client import API, make
 
-from github_mit import Repository
+from faiser_gh import Repository
 
 PR = f"{API}/repos/o/r/pulls/5"
 
@@ -40,7 +40,7 @@ def test_reviews():
         ("POST", f"{PR}/reviews/9/events"): (200, {"id": 9, "state": "APPROVED"}, {}),
         ("POST", f"{PR}/requested_reviewers"): (201, {"number": 5, "url": PR}, {}),
     })
-    from github_mit import PullRequest
+    from faiser_gh import PullRequest
 
     pr = PullRequest(gh.requester, {"number": 5, "title": "Fix", "url": PR})
     review = pr.create_review(body="looks good")
@@ -52,7 +52,7 @@ def test_reviews():
 
 def test_issue_as_pull_request():
     gh, _ = make({("GET", PR): (200, {"number": 5, "title": "Fix", "url": PR}, {})})
-    from github_mit import Issue
+    from faiser_gh import Issue
 
     issue = Issue(gh.requester, {"number": 5, "title": "Fix", "pull_request": {"url": PR}})
     assert issue.as_pull_request().number == 5

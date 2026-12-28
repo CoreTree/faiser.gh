@@ -1,6 +1,6 @@
 from test_client import API, make
 
-from github_mit import Repository
+from faiser_gh import Repository
 
 R = f"{API}/repos/o/r"
 
@@ -37,7 +37,7 @@ def test_branches_and_protection():
 
 def test_branches_compare_by_repo_and_name():
     gh, _ = make({})
-    from github_mit import Branch
+    from faiser_gh import Branch
     a = Branch(gh.requester, {"name": "main"}, "o/r")
     assert a == Branch(gh.requester, {"name": "main"}, "o/r")
     assert a != Branch(gh.requester, {"name": "main"}, "o/other")

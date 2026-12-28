@@ -21,7 +21,7 @@ pip install -e ".[actions]" # adds setting Actions secrets (PyNaCl)
 ## Usage
 
 ```python
-from github_mit import GitHub, Token
+from faiser_gh import GitHub, Token
 
 gh = GitHub(Token.from_env())          # GH_TOKEN or GITHUB_TOKEN
 # gh = GitHub(Token.from_gh_cli())     # reuse `gh auth login`
@@ -45,7 +45,7 @@ for run in gh.paginate("/repos/o/r/actions/runs", item_key="workflow_runs"):
 GitHub App installation:
 
 ```python
-from github_mit import GitHub, AppInstallation
+from faiser_gh import GitHub, AppInstallation
 gh = GitHub(AppInstallation(app_id=123, private_key=pem, installation_id=456))
 ```
 

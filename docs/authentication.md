@@ -17,7 +17,7 @@ refresh themselves.
 ## Personal access token
 
 ```python
-from github_mit import GitHub, Token
+from faiser_gh import GitHub, Token
 
 gh = GitHub(Token("github_pat_..."))
 ```
@@ -61,7 +61,7 @@ Install the extra first: `pip install "github-py-mit[app]"`.
 
 ```python
 from pathlib import Path
-from github_mit import GitHub, AppInstallation
+from faiser_gh import GitHub, AppInstallation
 
 auth = AppInstallation(
     app_id=123456,
@@ -87,7 +87,7 @@ Token exchange failures raise `AuthError`.
 Some endpoints (listing installations, minting tokens) need the app's own JWT. Use `App`:
 
 ```python
-from github_mit import App, GitHub
+from faiser_gh import App, GitHub
 
 app = App(123456, Path("my-app.private-key.pem").read_text())
 gh_app = GitHub(app)
@@ -112,7 +112,7 @@ For CLIs and scripts where a user logs in with their browser. Turn on **device f
 your OAuth App (or GitHub App) settings, then:
 
 ```python
-from github_mit import GitHub, Token
+from faiser_gh import GitHub, Token
 
 token = Token.from_device_flow("Iv1.0123456789abcdef", scopes=["repo", "read:org"])
 # prints: Open https://github.com/login/device and enter the code ABCD-1234

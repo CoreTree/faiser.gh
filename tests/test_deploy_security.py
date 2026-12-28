@@ -1,7 +1,7 @@
 import pytest
 from test_client import API, make
 
-from github_mit import Repository
+from faiser_gh import Repository
 
 R = f"{API}/repos/o/r"
 

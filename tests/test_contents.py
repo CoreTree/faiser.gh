@@ -3,7 +3,7 @@ import base64
 import pytest
 from test_client import API, make
 
-from github_mit import Repository
+from faiser_gh import Repository
 
 C = f"{API}/repos/o/r/contents"
 

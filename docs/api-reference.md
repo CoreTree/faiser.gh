@@ -1,6 +1,6 @@
 # API reference
 
-Everything listed here is importable from `github_mit`.
+Everything listed here is importable from `faiser_gh`.
 
 ## `GitHub`
 

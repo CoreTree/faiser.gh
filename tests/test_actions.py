@@ -2,8 +2,8 @@ import base64
 
 from test_client import API, make
 
-from github_mit import Repository
-from github_mit.actions import encrypt_secret
+from faiser_gh import Repository
+from faiser_gh.actions import encrypt_secret
 
 A = f"{API}/repos/o/r/actions"
 

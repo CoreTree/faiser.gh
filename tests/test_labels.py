@@ -1,6 +1,6 @@
 from test_client import API, make
 
-from github_mit import Issue, Repository
+from faiser_gh import Issue, Repository
 
 R = f"{API}/repos/o/r"
 
