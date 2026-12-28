@@ -3,8 +3,8 @@ requires = ["hatchling>=1.24"]
 build-backend = "hatchling.build"
 
 [project]
-name = "github-py-mit"
-version = "0.1.0"
+name = "faiser.gh"
+version = "1.0"
 description = "An MIT-licensed Python client for the GitHub REST API."
 readme = "README.md"
 license = "MIT"
@@ -30,7 +30,7 @@ actions = ["pynacl>=1.5"]
 dev = ["pytest>=8", "pynacl>=1.5"]
 
 [tool.hatch.build.targets.wheel]
-packages = ["src/github_mit"]
+packages = ["src/faiser_gh"]
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]

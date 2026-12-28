@@ -59,13 +59,13 @@ jobs:
     if: needs.check.outputs.release == 'true'
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v5
+      - uses: actions/checkout@v7
         with:
           ref: ${{ github.event.workflow_run.head_sha }}
 
-      - uses: actions/setup-python@v6
+      - uses: actions/setup-python@v7
         with:
-          python-version: "3.13"
+          python-version: "3.14"
 
       - name: Build sdist and wheel
         run: |
@@ -85,7 +85,7 @@ jobs:
     runs-on: ubuntu-latest
     environment:
       name: pypi
-      url: https://pypi.org/project/github-py-mit/${{ needs.check.outputs.version }}/
+      url: https://pypi.org/project/faiser-gh/${{ needs.check.outputs.version }}/
     permissions:
       id-token: write # Trusted Publishing
     steps:
