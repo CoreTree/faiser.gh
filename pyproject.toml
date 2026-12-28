@@ -21,7 +21,9 @@ classifiers = [
 [project.optional-dependencies]
 # Needed only for GitHub App authentication (signing the app JWT).
 app = ["pyjwt[crypto]>=2.8"]
-dev = ["pytest>=8"]
+# Needed only to set GitHub Actions secrets (libsodium sealed boxes).
+actions = ["pynacl>=1.5"]
+dev = ["pytest>=8", "pynacl>=1.5"]
 
 [tool.hatch.build.targets.wheel]
 packages = ["src/github_mit"]
