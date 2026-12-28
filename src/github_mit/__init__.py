@@ -12,8 +12,14 @@ from .errors import (
     RateLimited,
     ValidationFailed,
 )
+from .comments import IssueComment, IssueEvent
+from .labels import Label, Milestone
+from .contents import Content
 from .models import Issue, Repository, User
 from .orgs import Organization, Team
+from .releases import Release, ReleaseAsset
+from .refs import Branch, Commit, Comparison, Tag
+from .pulls import PullRequest, PullReview, ReviewComment
 
 __version__ = "0.1.0"
 
@@ -27,6 +33,20 @@ __all__ = [
     "Issue",
     "Organization",
     "Team",
+    "IssueComment",
+    "IssueEvent",
+    "Label",
+    "Milestone",
+    "Release",
+    "ReleaseAsset",
+    "Commit",
+    "Comparison",
+    "Branch",
+    "Tag",
+    "Content",
+    "PullRequest",
+    "PullReview",
+    "ReviewComment",
     "GitHubError",
     "AuthError",
     "APIError",
