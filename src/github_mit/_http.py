@@ -53,8 +53,10 @@ class Requester:
         *,
         params: dict[str, Any] | None = None,
         json: Any = None,
+        data: bytes | None = None,
         headers: dict[str, str] | None = None,
     ) -> requests.Response:
+        """``data`` sends a raw body (e.g. a release asset); set ``Content-Type`` in ``headers``."""
         hdrs = {"Accept": "application/vnd.github+json", "User-Agent": self.user_agent}
         if self.api_version:
             hdrs["X-GitHub-Api-Version"] = self.api_version
@@ -62,7 +64,8 @@ class Requester:
         hdrs.update(headers or {})
 
         resp = self.session.request(
-            method, self.url(path), params=params, json=json, headers=hdrs, timeout=self.timeout
+            method, self.url(path), params=params, json=json, headers=hdrs, timeout=self.timeout,
+            **({"data": data} if data is not None else {}),
         )
         self._record_rate_limit(resp)
         if resp.status_code >= 400:
