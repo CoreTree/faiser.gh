@@ -1,5 +1,7 @@
 """github_mit: an MIT-licensed client for the GitHub REST API."""
 
+from .apps import Installation
+from .auth import App, AppInstallation, DeviceCode, NoAuth, Token, device_flow
 from .activity import Event, Notification
 from .actions import Actions, Artifact, Workflow, WorkflowJob, WorkflowRun
 from .auth import AppInstallation, NoAuth, Token
@@ -40,6 +42,10 @@ __all__ = [
     "Token",
     "NoAuth",
     "AppInstallation",
+    "App",
+    "Installation",
+    "DeviceCode",
+    "device_flow",
     "User",
     "Repository",
     "Issue",
