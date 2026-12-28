@@ -15,6 +15,7 @@ This is a custom implementation of a GitHub library written with an MIT License 
 ```sh
 pip install -e ".[dev]"     # from a checkout
 pip install -e ".[app]"     # adds GitHub App (JWT) support
+pip install -e ".[actions]" # adds setting Actions secrets (PyNaCl)
 ```
 
 ## Usage
