@@ -78,7 +78,7 @@ issue = repo.create_issue(
     assignees=["octocat"],
 )
 
-issue.comment("Thanks, looking into it.")       # returns the new comment as a dict
+issue.comment("Thanks, looking into it.")       # returns an IssueComment
 issue.edit(state="closed", state_reason="completed")   # updates issue.raw in place
 issue.user                                      # author, as a User
 ```

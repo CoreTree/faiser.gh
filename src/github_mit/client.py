@@ -8,6 +8,8 @@ from ._http import DEFAULT_API_VERSION, DEFAULT_BASE_URL, RateLimit, Requester
 from .auth import Auth
 from .models import Issue, Repository, User
 from .search import CodeResult, CommitResult, search, search_count
+from .models import Repository, User
+from .orgs import Organization
 
 
 class GitHub:
@@ -45,8 +47,23 @@ class GitHub:
 
     # --- search ----------------------------------------------------------
     # ``params`` are ``sort`` and ``order``; ``text_match=True`` adds matched snippets.
-    def search_repos(self, query: str, *, text_match: bool = False, **params: Any) -> Iterator[Repository]:
-        for item in search(self._r, "repositories", query, text_match=text_match, **params):
+    def org(self, login: str) -> Organization:
+        return Organization(self._r, self._r.json("GET", f"/orgs/{login}"))
+
+    def orgs(self) -> Iterator[Organization]:
+        """Organizations the authenticated user belongs to (``read:org`` scope for private memberships)."""
+        for item in self._r.paginate("/user/orgs"):
+            yield Organization(self._r, item)
+
+    def my_teams(self) -> Iterator[Any]:
+        """Teams the authenticated user belongs to, across organizations."""
+        from .orgs import Team
+
+        for item in self._r.paginate("/user/teams"):
+            yield Team(self._r, item)
+
+    def search_repos(self, query: str, **params: Any) -> Iterator[Repository]:
+        for item in self._r.paginate("/search/repositories", params={"q": query, **params}, item_key="items"):
             yield Repository(self._r, item)
 
     def search_code(self, query: str, *, text_match: bool = False, **params: Any) -> Iterator[CodeResult]:
