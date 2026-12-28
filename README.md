@@ -1,4 +1,4 @@
-# GitHub.py-MIT
+# fraiser.gh
 
 An MIT-licensed Python client for the GitHub REST API.
 
