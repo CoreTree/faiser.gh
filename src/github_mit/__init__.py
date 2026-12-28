@@ -17,6 +17,7 @@ from .comments import IssueComment, IssueEvent
 from .labels import Label, Milestone
 from .contents import Content
 from .models import Issue, Repository, User
+from .search import CodeResult, CommitResult
 from .orgs import Organization, Team
 from .releases import Release, ReleaseAsset
 from .refs import Branch, Commit, Comparison, Tag
@@ -32,6 +33,8 @@ __all__ = [
     "User",
     "Repository",
     "Issue",
+    "CodeResult",
+    "CommitResult",
     "Actions",
     "Workflow",
     "WorkflowRun",
