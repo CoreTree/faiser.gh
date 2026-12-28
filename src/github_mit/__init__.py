@@ -14,6 +14,7 @@ from .errors import (
 )
 from .contents import Content
 from .models import Issue, Repository, User
+from .pulls import PullRequest, PullReview, ReviewComment
 
 __version__ = "0.1.0"
 
@@ -26,6 +27,9 @@ __all__ = [
     "Repository",
     "Issue",
     "Content",
+    "PullRequest",
+    "PullReview",
+    "ReviewComment",
     "GitHubError",
     "AuthError",
     "APIError",
